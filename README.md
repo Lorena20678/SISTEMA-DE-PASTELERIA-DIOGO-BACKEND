@@ -1,58 +1,108 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🍰 Pastelería Diogo — Backend (API Laravel + MySQL con Docker)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend del sistema web desacoplado de **Pastelería Diogo**, desarrollado con **Laravel** y conectado a una base de datos **MySQL 8.0** containerizada con **Docker**. Expone los servicios y endpoints consumidos por el frontend independiente en **Vue.js**, incluyendo gestión de productos, pedidos, reclamos y generación/registro de diseños de tortas personalizados con IA.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🏗️ Arquitectura del Sistema
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+El sistema está dividido en repositorios independientes:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend (`pasteleria-diogo-backend`):** API y lógica de negocio en Laravel, persistencia en MySQL 8.0 mediante Docker (`docker-compose.yml` con servicio `db` y contenedor `mysql_sistema`).
+- **Frontend (`SISTEMA-DE-PASTELERIA-DIOGO-FRONTEND`):** Aplicación web desacoplada en Vue.js que consume la API del backend.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 🐳 Levantar la Base de Datos con Docker
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+El archivo `docker-compose.yml` ubicado en la raíz de este repositorio define el servicio de base de datos MySQL:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Servicio:** `db`
+- **Nombre de contenedor:** `mysql_sistema`
+- **Imagen:** `mysql:8.0`
+- **Base de datos:** `diogo`
+- **Puerto expuesto:** `3306:3306`
+- **Volumen persistente:** `db_data:/var/lib/mysql`
+- **Contraseña root:** Configurada mediante `${DB_ROOT_PASSWORD:-3456}` (puedes sobrescribir `DB_ROOT_PASSWORD` en tu entorno local sin subir secretos al repositorio).
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Para iniciar el contenedor en segundo plano:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+docker compose up -d
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Para verificar que esté activo:
 
-## Contributing
+```bash
+docker ps
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## ⚙️ Requisitos e Instalación Local
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Requisitos previos
+- PHP (compatible con tu versión de Laravel) y Composer
+- Docker Desktop con soporte para `docker compose`
 
-## Security Vulnerabilities
+### Pasos de instalación
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. **Instalar dependencias de PHP:**
 
-## License
+   ```bash
+   composer install
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+2. **Configurar variables de entorno:**
+
+   Copia `.env.example` a `.env` y genera la clave de aplicación:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+   Configura en `.env` la conexión a la base de datos MySQL levantada con Docker:
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=diogo
+   DB_USERNAME=root
+   DB_PASSWORD=3456
+   ```
+   *(Ajusta `DB_PASSWORD` si definiste un valor distinto para `DB_ROOT_PASSWORD`.)*
+
+3. **Ejecutar migraciones y seeders:**
+
+   ```bash
+   php artisan migrate --seed
+   ```
+   *(Si prefieres correr solo las migraciones, usa `php artisan migrate`.)*
+
+4. **Iniciar el servidor de desarrollo:**
+
+   ```bash
+   php artisan serve
+   ```
+
+   Por defecto, el backend quedará disponible en `http://127.0.0.1:8000`.
+
+---
+
+## 📁 Estructura Principal del Backend
+
+- `app/Http/Controllers/` — Controladores de autenticación, productos, pedidos, opciones de personalización, reclamos y diseño de tortas con IA (`Api/CakeDesignController.php`).
+- `app/Models/` — Modelos Eloquent (`Product`, `Order`, `OrderItem`, `CustomizationOption`, `AiGeneration`, `Reclamo`, `User`).
+- `database/migrations/` — Esquema de tablas de la base de datos `diogo`.
+- `database/seeders/` — Datos iniciales y de prueba (`DatabaseSeeder`, `PasteleriaSeeder`, `ProductSeeder`).
+- `routes/api.php` — Definición de rutas de la API.
+- `docker-compose.yml` — Definición del servicio MySQL 8.0.
+
+---
+
+## 🔒 Buenas Prácticas y Seguridad
+
+- Los archivos `.env` y carpetas de dependencias (`vendor/`, `node_modules/`) están excluidos mediante `.gitignore` para no exponer credenciales ni archivos pesados en GitHub.
+- Se recomienda mantener credenciales sensibles únicamente en entornos locales o variables de entorno seguras.
