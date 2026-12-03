@@ -1,10 +1,10 @@
-# 🍰 Pastelería Diogo — Backend (API Laravel + MySQL con Docker)
+# Pastelería Diogo — Backend (API Laravel + MySQL con Docker)
 
 Backend del sistema web desacoplado de **Pastelería Diogo**, desarrollado con **Laravel** y conectado a una base de datos **MySQL 8.0** containerizada con **Docker**. Expone los servicios y endpoints consumidos por el frontend independiente en **Vue.js**, incluyendo gestión de productos, pedidos, reclamos y generación/registro de diseños de tortas personalizados con IA.
 
 ---
 
-## 🏗️ Arquitectura del Sistema
+## Arquitectura del Sistema
 
 El sistema está dividido en repositorios independientes:
 
@@ -13,7 +13,7 @@ El sistema está dividido en repositorios independientes:
 
 ---
 
-## 🐳 Levantar la Base de Datos con Docker
+## Levantar la Base de Datos con Docker
 
 El archivo `docker-compose.yml` ubicado en la raíz de este repositorio define el servicio de base de datos MySQL:
 
@@ -39,7 +39,7 @@ docker ps
 
 ---
 
-## ⚙️ Requisitos e Instalación Local
+## Requisitos e Instalación Local
 
 ### Requisitos previos
 - PHP (compatible con tu versión de Laravel) y Composer
@@ -91,7 +91,7 @@ docker ps
 
 ---
 
-## 📁 Estructura Principal del Backend
+## Estructura Principal del Backend
 
 ```text
 pasteleria-diogo-backend/
@@ -168,7 +168,7 @@ pasteleria-diogo-backend/
 
 ---
 
-## 📋 Historial de Versiones
+## Historial de Versiones
 
 ### v1.0.0 — Arquitectura desacoplada y base de datos inicial (04/06/2026 – 09/2026)
 - Definición de la arquitectura desacoplada del sistema y modelo de negocio de **Diogo** (iniciado previamente bajo la base de **Tortas Shana**).
