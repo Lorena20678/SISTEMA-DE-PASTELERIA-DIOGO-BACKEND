@@ -187,6 +187,3 @@ pasteleria-diogo-backend/
 ### v1.4.0 — Persistencia real del historial de tortas y ajustes finales (01/12/2026 – 02/12/2026)
 - **Persistencia real del historial de tortas:** Reemplazo de datos simulados/ficticios por registros reales y persistentes en la base de datos de Laravel, permitiendo registrar, consultar y reutilizar diseños generados al instante junto con la personalización asistida por IA.
 - **Cálculo y filtros del sistema:** Avances en precios dinámicos, filtros de búsqueda de productos, cálculo automático de precios según características de la torta (`DisenoController.php`) y corrección de rutas/errores 404 en Laravel.
-   *Verificación:* Abre `pasteleria-diogo-backend` en GitHub y confirma que el `README.md` se muestre actualizado.
-
-Si quieres mejorar o ajustar también el `README.md` del frontend con su estructura de carpetas, pásame las capturas o el árbol y lo dejamos igual de listo.
