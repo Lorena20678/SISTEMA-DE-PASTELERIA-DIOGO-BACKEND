@@ -13,7 +13,9 @@ class CakeDesignController extends Controller
 {
     private const TAMANO_PRECIOS = [
         'Mini'     => 45.00,
+        'Pequeña'  => 45.00,
         'Mediana'  => 85.00,
+        'Grande'   => 120.00,
         'Familiar' => 120.00,
     ];
 
@@ -22,41 +24,136 @@ class CakeDesignController extends Controller
     public function quote(Request $request)
     {
         $validated = $request->validate([
-            'pisos'        => 'nullable|string|max:40',
+            'pisos'        => 'nullable|max:40',
             'tamano'       => 'nullable|string|max:60',
             'tematica'     => 'nullable|string|max:80',
-            'guide_prompt' => 'nullable|string|max:1500',
+            'guide_prompt' => 'nullable|string|max:2000',
         ]);
 
-        $pisosInput = trim((string) ($validated['pisos'] ?? '1 piso'));
+        $pisosInput  = trim((string) ($validated['pisos'] ?? '1 piso'));
         $tamanoInput = trim((string) ($validated['tamano'] ?? 'Mediana'));
-        $tematica = strtolower(trim((string) ($validated['tematica'] ?? 'cumpleanos')));
-        $prompt = strtolower(trim((string) ($validated['guide_prompt'] ?? '')));
+        $tematica    = strtolower(trim((string) ($validated['tematica'] ?? 'cumpleanos')));
+        $prompt      = strtolower(trim((string) ($validated['guide_prompt'] ?? '')));
 
-        $pisosNum = max(1, (int) preg_replace('/\D+/', '', $pisosInput) ?: 1);
+        $pisosNum   = max(1, (int) preg_replace('/\D+/', '', $pisosInput) ?: 1);
         $basePrecio = self::TAMANO_PRECIOS[$tamanoInput] ?? 85.00;
-        $precio = round($basePrecio + max(0, $pisosNum - 1) * self::RECARGO_POR_PISO_EXTRA, 2);
+        $precio     = round($basePrecio + max(0, $pisosNum - 1) * self::RECARGO_POR_PISO_EXTRA, 2);
 
         $texto = "{$prompt} {$tematica}";
+
         $sugerencias = match (true) {
-            str_contains($texto, 'paw patrol') || str_contains($texto, 'patrulla') || str_contains($texto, 'puppy')
-                => ['Carritos de rescate', 'Huellas y huesos', 'Rojo, azul y amarillo', 'Insignias de cachorros'],
-            str_contains($texto, 'spider') || str_contains($texto, 'hero') || str_contains($texto, 'super')
-                => ['Telarañas y estrellas', 'Rojo y azul intenso', 'Emblemas heroicos', 'Toppers llamativos'],
-            str_contains($texto, 'princess') || str_contains($texto, 'princesa') || str_contains($texto, 'unicorn')
-                => ['Corona y estrellas', 'Tonos pastel y lilas', 'Perlas delicadas', 'Detalles de fantasía'],
-            $tematica === 'boda'
-                => ['Pareja o novios al centro', 'Flores blancas y dorados', 'Perlas y encaje fino', 'Estilo romántico'],
-            $tematica === 'promocion'
-                => ['Birrete y diploma', 'Dorado y negro elegante', 'Estrellas de logro', 'Detalle festivo'],
-            $tematica === 'bautizo'
-                => ['Angelito o paloma', 'Celeste o rosado suave', 'Perlas y crucecitas', 'Acabado tierno'],
+            str_contains($texto, 'haaland') || str_contains($texto, 'haland') || str_contains($texto, 'futbol') || str_contains($texto, 'fútbol') || str_contains($texto, 'soccer') || str_contains($texto, 'player') || str_contains($texto, 'jersey')
+                => [
+                    'Topper de jugador al medio',
+                    'Campo de fútbol en la parte superior',
+                    'Camiseta y número en el topper',
+                    'Balón de fútbol encima',
+                    'Esferas decorativas en los colores del equipo',
+                    'Bordes prolijos en los lados altos',
+                    'Detalles con brillo o grageas',
+                ],
+            str_contains($texto, 'minion') || str_contains($texto, 'minio')
+                => [
+                    'Figuras de Minions encima',
+                    'Overoles azules y amarillo',
+                    'Baño drip con detalles dulces',
+                    'Macarons y dulces temáticos',
+                    'Estrellas y confeti de azúcar',
+                    'Letras o número decorativo al frente',
+                    'Acabado alegre y colorido',
+                ],
+            str_contains($texto, 'paw patrol') || str_contains($texto, 'patrulla') || str_contains($texto, 'puppy') || str_contains($texto, 'dog')
+                => [
+                    'Cachorros de rescate encima',
+                    'Carritos y detalles temáticos',
+                    'Huellas y huesos decorativos',
+                    'Rojo, azul y amarillo',
+                    'Esferas y grageas de colores',
+                    'Estrellas y toppers festivos',
+                ],
+            str_contains($texto, 'spider') || str_contains($texto, 'hero') || str_contains($texto, 'super') || str_contains($texto, 'marvel') || str_contains($texto, 'dc')
+                => [
+                    'Topper de superhéroe al centro',
+                    'Colores intensos del personaje',
+                    'Estrellas y emblemas decorativos',
+                    'Esferas y detalles en relieve',
+                    'Bordes definidos y acabado limpio',
+                ],
+            str_contains($texto, 'princess') || str_contains($texto, 'princesa') || str_contains($texto, 'unicorn') || str_contains($texto, 'fairy')
+                => [
+                    'Topper de princesa o unicornio',
+                    'Tonos pastel, lilas o dorados',
+                    'Perlas y detalles delicados',
+                    'Estrellas y acentos de fantasía',
+                    'Bordes suaves y acabado elegante',
+                ],
+            str_contains($texto, 'kpop') || str_contains($texto, 'idol') || str_contains($texto, 'anime') || str_contains($texto, 'singer') || str_contains($texto, 'girl')
+                => [
+                    'Toppers de personajes al centro',
+                    'Paleta de colores de la imagen',
+                    'Estrellas, brillos y dulces',
+                    'Esferas decorativas alrededor',
+                    'Acabado moderno y llamativo',
+                ],
+            str_contains($texto, 'dino') || str_contains($texto, 'dinosaur')
+                => [
+                    'Figuras de dinosaurios encima',
+                    'Hojas verdes y detalles tropicales',
+                    'Tonos verdes y tierra',
+                    'Estrellas y grageas decorativas',
+                    'Bordes limpios y acabado divertido',
+                ],
+            str_contains($texto, 'game') || str_contains($texto, 'gamer') || str_contains($texto, 'controller')
+                => [
+                    'Topper temático de videojuegos',
+                    'Colores neón o contrastantes',
+                    'Estrellas y detalles decorativos',
+                    'Esferas y grageas en la superficie',
+                ],
+            $tematica === 'boda' || str_contains($texto, 'wedding') || str_contains($texto, 'bride') || str_contains($texto, 'groom')
+                => [
+                    'Pareja o novios al centro',
+                    'Flores blancas y detalles dorados',
+                    'Perlas y bordes delicados',
+                    'Acabado elegante y romántico',
+                ],
+            $tematica === 'promocion' || str_contains($texto, 'graduation')
+                => [
+                    'Birrete y detalles de logro',
+                    'Dorado, negro o colores de promoción',
+                    'Estrellas y cintas decorativas',
+                    'Acabado festivo y elegante',
+                ],
+            $tematica === 'bautizo' || str_contains($texto, 'baptism')
+                => [
+                    'Topper tierno de bautizo',
+                    'Celeste, blanco o rosado suave',
+                    'Perlas y bordes delicados',
+                    'Estrellas y acabado dulce',
+                ],
             $tematica === 'aniversario'
-                => ['Corazones y flores', 'Dorado y rojo suave', 'Velas elegantes', 'Estilo romántico'],
-            $tematica === 'baby_shower'
-                => ['Osito o zapatitos de bebé', 'Celeste o rosado pastel', 'Estrellas y nubes', 'Acabado tierno'],
+                => [
+                    'Corazones o detalles románticos',
+                    'Flores o acentos dorados',
+                    'Bordes prolijos y acabado fino',
+                    'Estilo elegante de celebración',
+                ],
+            $tematica === 'baby_shower' || $tematica === 'baby-shower' || str_contains($texto, 'baby')
+                => [
+                    'Osito o detalles de bebé',
+                    'Celeste o rosado pastel',
+                    'Estrellas, nubes y dulces',
+                    'Acabado tierno y delicado',
+                ],
             default
-                => ['Colores del personaje', 'Detalles decorativos', 'Toppers temáticos', 'Acabado limpio'],
+                => [
+                    'Topper principal inspirado en la imagen',
+                    'Colores predominantes de la referencia',
+                    'Esferas y grageas decorativas',
+                    'Bordes altos y prolijos',
+                    'Estrellas y detalles temáticos',
+                    'Acabado limpio de pastelería',
+                ],
         };
 
         return response()->json([
@@ -122,7 +219,7 @@ class CakeDesignController extends Controller
     public function extractGuidePrompt(Request $request)
     {
         $request->validate([
-            'foto_guia_tematica' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto_guia_tematica' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:5120',
             'image_url'          => 'nullable|url|max:1000',
             'contexto'           => 'nullable|string|max:120',
         ]);
@@ -169,9 +266,12 @@ class CakeDesignController extends Controller
         }
 
         $guidePrompt = $this->describeBytesForCake($imageBytes, $accountId, $apiToken, $contexto);
+
         if ($guidePrompt === '') {
-            $contextoPart = $contexto !== '' ? "for a {$contexto} celebration" : "for a celebration";
-            $guidePrompt  = "Themed cake design {$contextoPart} with cohesive color palette, matching decorative accents, stars, and neat bakery styling";
+            return response()->json([
+                'success' => false,
+                'message' => 'Mistral Vision en Cloudflare no devolvió descripción de la imagen. Revisa storage/logs/laravel.log.',
+            ], 502);
         }
 
         return response()->json([
@@ -179,6 +279,23 @@ class CakeDesignController extends Controller
             'guide_prompt' => $guidePrompt,
             'file_name'    => $sourceName,
         ]);
+    }
+
+    private function limpiarTextoMotivo(string $texto, int $maxChars = 180): string
+    {
+        $limpio = preg_replace('/\*+/', '', $texto);
+        $limpio = preg_replace('/\b\d+\)\s*|\b\d+\.\s*/u', ' ', (string) $limpio);
+        $limpio = preg_replace('/\s+/', ' ', trim((string) $limpio));
+        $limpio = preg_replace('/[^\p{L}\p{N}\s,.-:]/u', '', (string) $limpio);
+        $limpio = trim((string) $limpio);
+
+        if (mb_strlen($limpio) > $maxChars) {
+            $cortado = mb_substr($limpio, 0, $maxChars);
+            $ultimoEspacio = mb_strrpos($cortado, ' ');
+            $limpio = $ultimoEspacio !== false ? mb_substr($cortado, 0, $ultimoEspacio) : $cortado;
+        }
+
+        return trim($limpio);
     }
 
     public function generate(Request $request)
@@ -189,109 +306,96 @@ class CakeDesignController extends Controller
             'tamano'             => 'required|string',
             'sabor'              => 'required|string',
             'relleno'            => 'required|string',
-            'pisos'              => 'nullable|string|max:40',
+            'pisos'              => 'nullable|max:40',
             'nivel'              => 'nullable|string|max:60',
             'edad_fecha'         => 'nullable|string|max:40',
             'dedicatoria'        => 'nullable|string|max:80',
             'especificaciones'   => 'nullable|string|max:400',
             'detalles'           => 'nullable|string|max:400',
             'descripcion'        => 'nullable|string|max:400',
-            'guide_prompt'       => 'nullable|string|max:1500',
+            'guide_prompt'       => 'nullable|string|max:2000',
             'fecha_entrega'      => 'nullable|string|max:40',
             'usuario_nombre'     => 'nullable|string|max:120',
-            'foto_referencia'    => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'foto_guia_tematica' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto_referencia'    => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:5120',
+            'foto_guia_tematica' => 'nullable|file|mimes:jpg,jpeg,png,webp,avif|max:5120',
         ]);
 
-        $formaSeleccionada = $data['forma'] ?? 'Redonda';
+        $formaSeleccionada = trim((string) ($data['forma'] ?? 'Redonda'));
+        if ($formaSeleccionada === '') {
+            $formaSeleccionada = 'Redonda';
+        }
+
         $shapePromptMap = [
-            'Redonda'     => 'round celebration cake with all tiers round and cylindrical',
-            'Cuadrada'    => 'square celebration cake where every single tier is square with crisp straight sides and corners',
-            'Corazón'     => 'heart-shaped celebration cake where every tier is heart-shaped',
-            'Rectangular' => 'rectangular celebration cake where every single tier is rectangular with straight sides and distinct corners',
-        ];
-        $sizeMap = [
-            'Mini'     => 'compact artisan cake for 4 to 6 people',
-            'Mediana'  => 'celebration cake for 8 to 12 people',
-            'Familiar' => 'large celebration cake for 16 to 20 people',
-        ];
-        $flavorMap = [
-            'Chocolate'          => 'rich dark chocolate frosting and sponge',
-            'Vainilla'           => 'classic vanilla frosting and sponge',
-            'Red Velvet'         => 'red velvet frosting and sponge',
-            'Lúcuma'             => 'peruvian lucuma flavored frosting and sponge',
-            'Maracuyá'           => 'passion fruit flavored frosting and sponge',
-            'Tres Leches'        => 'tres leches style moist sponge',
-            'Zanahoria y Nueces' => 'carrot and walnut cake',
-            'Moka y Café'        => 'mocha and coffee cake',
-            'Naranja con Chispas' => 'orange cake with chocolate chips',
-        ];
-        $fillingMap = [
-            'Fresa'               => 'strawberry cream filling',
-            'Manjar'              => 'dulce de leche manjar blanco filling',
-            'Ganache'             => 'chocolate ganache filling',
-            'Oreo'                => 'cookies and cream oreo filling',
-            'Fudge'               => 'rich chocolate fudge filling',
-            'Crema Pastelera'     => 'pastry cream filling',
-            'Nutella y Avellanas' => 'hazelnut chocolate spread filling',
-            'Frutos Rojos'        => 'mixed berries filling',
-            'Queso Crema'         => 'cream cheese frosting filling',
-        ];
-        $themeBoostMap = [
-            'Cumpleaños'          => 'festive celebration cake with lively colors, decorative cake toppers, stars or thematic accents and joyful bakery presentation',
-            'Boda'                => 'luxurious wedding cake with elegant floral or orchid accents, delicate gold or pearl details, fine piped relief and refined presentation',
-            'Promoción'           => 'celebratory graduation and promotion cake with festive accents, stars, ribbons or metallic highlights and joyful presentation',
-            'Bautizo'             => 'gentle baptism celebration cake with soft pastel tones, delicate pearls, angelic or sweet motifs and refined frosting finish',
-            'Aniversario'         => 'romantic anniversary cake with warm accents, delicate hearts or floral details, gold or pearl touches and refined bakery finish',
-            'Baby Shower'         => 'sweet baby shower celebration cake with soft pastel tones, cute baby or star motifs, gentle decorations and charming presentation',
-            'Fútbol / Deportes'   => 'dynamic sports celebration cake with sculpted soccer accents, green turf details, energetic toppers, stars and bold creative accents',
-            'Superhéroes'         => 'dramatic superhero celebration cake with bold metallic and vivid color accents, star toppers, glossy drip and eye-catching sculptural elements',
-            'Infantil / Unicornios' => 'magical fantasy celebration cake with pastel and lilac tones, glossy pearls, delicate flowers or stars, toppers and rich artistic details',
-            'Elegante / Bodas'    => 'luxurious haute couture wedding cake with cascading sugar flowers or orchids, delicate gold leaves, pearl garlands, fine embossed or piped relief and refined toppers',
-            'Foto de referencia'  => 'elaborate showstopper celebration cake with rich frosting texture, glossy drip, pearls, floral or metallic accents and decorative toppers',
+            'Redonda'     => 'tall thick round cake on round board',
+            'Cuadrada'    => 'tall thick square cake with sharp corners on square board',
+            'Corazón'     => 'tall thick heart-shaped cake on cake board',
+            'Rectangular' => 'tall thick rectangular cake with straight sides on rectangular board',
         ];
 
-        $shapeEnglish = $shapePromptMap[$formaSeleccionada] ?? "{$formaSeleccionada} cake with matching shape on every tier";
-        $sizeDesc     = $sizeMap[$data['tamano']] ?? "cake size {$data['tamano']}";
-        $flavorDesc   = $flavorMap[$data['sabor']] ?? "{$data['sabor']} cake";
+        $sizeMap = [
+            'Mini'     => 'small tall cake',
+            'Pequeña'  => 'small tall cake',
+            'Mediana'  => 'medium tall cake',
+            'Grande'   => 'large tall cake',
+            'Familiar' => 'large tall cake',
+        ];
+
+        $flavorMap = [
+            'Chocolate'                    => 'chocolate frosting with neat borders',
+            'Vainilla'                     => 'vanilla frosting with neat borders',
+            'Red Velvet'                   => 'red velvet frosting with neat borders',
+            'Lúcuma'                       => 'lucuma frosting with neat borders',
+            'Maracuyá'                     => 'passion fruit frosting with neat borders',
+            'Tres Leches'                  => 'creamy whipped frosting with neat borders',
+            'Zanahoria y Nueces'           => 'spiced carrot frosting with neat borders',
+            'Moka y Café'                  => 'mocha coffee frosting with neat borders',
+            'Naranja con Chispas'          => 'orange frosting with neat borders',
+            'Buttercream'                  => 'smooth buttercream frosting with neat borders',
+            'Fondant'                      => 'smooth fondant cake with crisp edges',
+            'Chantilly Cremoso'            => 'creamy chantilly frosting with neat borders',
+            'Merengue Italiano'            => 'smooth Italian meringue frosting with neat borders',
+            'Ganache de Chocolate Blanco'  => 'white chocolate ganache frosting with neat borders',
+            'Drip con Macarons y Dulces'   => 'smooth frosting with drip glaze and sweets on top',
+        ];
+
+        $fillingMap = [
+            'Fresa'                       => 'strawberry filling',
+            'Manjar'                      => 'dulce de leche filling',
+            'Ganache'                     => 'chocolate ganache',
+            'Oreo'                        => 'oreo cream',
+            'Fudge'                       => 'chocolate fudge',
+            'Crema Pastelera'             => 'pastry cream',
+            'Nutella y Avellanas'         => 'hazelnut chocolate',
+            'Frutos Rojos'                => 'berry filling',
+            'Queso Crema'                 => 'cream cheese frosting',
+            'Manjarblanco con Nuez'       => 'dulce de leche and walnut filling',
+            'Fudge Artesanal'             => 'artisan chocolate fudge filling',
+            'Lúcuma con Manjar'           => 'lucuma and dulce de leche filling',
+            'Fresa con Crema'             => 'fresh strawberry and cream filling',
+            'Choco-Avellana'              => 'chocolate hazelnut filling',
+            'Crema Pastelera con Durazno' => 'pastry cream and peach filling',
+            'Oreo y Crema Vainilla'       => 'oreo and vanilla cream filling',
+        ];
+
+        $shapeEnglish = $shapePromptMap[$formaSeleccionada] ?? "tall thick {$formaSeleccionada} cake";
+        $sizeDesc     = $sizeMap[$data['tamano']] ?? "tall cake size {$data['tamano']}";
+        $flavorDesc   = $flavorMap[$data['sabor']] ?? "{$data['sabor']} frosting";
         $fillingDesc  = $fillingMap[$data['relleno']] ?? "{$data['relleno']} filling";
-        $hasPhoto     = $request->hasFile('foto_referencia');
+
+        $hasPhoto      = $request->hasFile('foto_referencia');
         $hasThemeGuide = $request->hasFile('foto_guia_tematica');
 
-        $themeBoost = 'elaborate showstopper celebration cake with rich frosting texture, pearls, floral or metallic accents and decorative toppers';
-        foreach ($themeBoostMap as $key => $boost) {
-            if (mb_strpos(mb_strtolower($data['tematica']), mb_strtolower($key)) !== false) {
-                $themeBoost = $boost;
-                break;
-            }
-        }
-
         $pisosInput = trim((string) ($data['pisos'] ?? $request->input('pisos', '')));
-        $nivelInput = trim((string) ($data['nivel'] ?? $request->input('nivel', '')));
-        $tiersPrompt = '';
         $pisosNum = 1;
-
-        if (str_contains($pisosInput, '4')) {
-            $pisosNum = 4;
-            $tiersPrompt = "4-tier stacked {$formaSeleccionada} cake with 4 distinct stacked tiers in the exact same {$formaSeleccionada} shape, ";
-        } elseif (str_contains($pisosInput, '3')) {
-            $pisosNum = 3;
-            $tiersPrompt = "3-tier stacked {$formaSeleccionada} cake with 3 distinct stacked tiers in the exact same {$formaSeleccionada} shape, ";
-        } elseif (str_contains($pisosInput, '2')) {
-            $pisosNum = 2;
-            $tiersPrompt = "2-tier stacked {$formaSeleccionada} cake with two clearly distinct stacked tiers one above the other in the exact same {$formaSeleccionada} shape, ";
-        } elseif (str_contains($pisosInput, '1')) {
-            $pisosNum = 1;
-            $tiersPrompt = "single-tier {$formaSeleccionada} cake, ";
+        if (preg_match('/([1-6])/', $pisosInput, $pMatch)) {
+            $pisosNum = max(1, min(6, (int) $pMatch[1]));
         } elseif (str_contains(mb_strtolower($data['tematica']), 'boda') || str_contains(mb_strtolower($data['tematica']), 'bodas')) {
             $pisosNum = 3;
-            $tiersPrompt = "3-tier wedding {$formaSeleccionada} cake with 3 distinct tiers in the exact same {$formaSeleccionada} shape, ";
-        } else {
-            $extraido = (int) preg_replace('/\D+/', '', $pisosInput);
-            if ($extraido > 0) {
-                $pisosNum = $extraido;
-            }
         }
+
+        $tiersPrompt = $pisosNum === 1
+            ? "Single-tier {$shapeEnglish}"
+            : "{$pisosNum}-tier {$shapeEnglish}";
 
         $accountId = config('services.cloudflare.account_id') ?? env('CLOUDFLARE_ACCOUNT_ID');
         $apiToken  = config('services.cloudflare.api_token') ?? env('CLOUDFLARE_API_TOKEN');
@@ -311,8 +415,8 @@ class CakeDesignController extends Controller
             ?? $request->input('especificaciones', '')
         ));
         $hasCustomSpecs = ($rawSpecs !== '');
-        $guideVisionDesc = trim((string) ($data['guide_prompt'] ?? ''));
 
+        $guideVisionDesc = trim((string) ($data['guide_prompt'] ?? ''));
         if ($guideVisionDesc === '' && $hasThemeGuide) {
             $guideVisionDesc = $this->describeGuideImageForCake(
                 $request->file('foto_guia_tematica')->getRealPath(),
@@ -321,110 +425,78 @@ class CakeDesignController extends Controller
                 $data['tematica']
             );
         }
+        $guideVisionDesc = $this->limpiarTextoMotivo((string) $guideVisionDesc, 450);
+        $hasGuidePrompt  = ($guideVisionDesc !== '' || $hasThemeGuide);
 
-        if (mb_strlen($guideVisionDesc) > 280) {
-            $trimmed = mb_substr($guideVisionDesc, 0, 280);
-            $lastDot = mb_strrpos($trimmed, '.');
-            if ($lastDot !== false && $lastDot > 110) {
-                $guideVisionDesc = mb_substr($trimmed, 0, $lastDot + 1);
-            } else {
-                $lastSpace       = mb_strrpos($trimmed, ' ');
-                $guideVisionDesc = ($lastSpace !== false ? mb_substr($trimmed, 0, $lastSpace) : $trimmed) . '.';
-            }
+        // 1. Motivo principal de la imagen importada (máxima prioridad)
+        $motivoCompacto = $this->limpiarTextoMotivo($guideVisionDesc, 160);
+        if ($motivoCompacto !== '') {
+            $mainSubjectPrompt = "Main subject on cake top: {$motivoCompacto}. ";
+        } elseif ($hasThemeGuide) {
+            $mainSubjectPrompt = "Main subject from reference photo on cake top. ";
+        } else {
+            $temaLimpio = $this->limpiarTextoMotivo((string) $data['tematica'], 60);
+            $mainSubjectPrompt = "Main cake theme: {$temaLimpio}. ";
         }
 
-        $hasGuidePrompt = ($guideVisionDesc !== '' || $hasThemeGuide);
+        // 2. Estructura base de la torta (forma, pisos, tamaño, decoración y relleno)
+        $structurePrompt = "{$tiersPrompt}, {$sizeDesc}, {$flavorDesc}, {$fillingDesc}. ";
 
-        $keywordMap = [
-            'paw patrol'      => 'Paw Patrol rescue puppies, vehicles, paw prints, red, blue and yellow accents, ',
-            'patrulla canina' => 'Paw Patrol rescue puppies, vehicles, paw prints, red, blue and yellow accents, ',
-            'carritos'        => 'toy rescue cars accents, ',
-            'kpop'            => 'K-pop girl group idol aesthetic, vibrant stage energy, lilac, hot pink and dark outfits with gold trim and white skirts, ',
-            'guerreras'       => 'three stylized female idol heroines in dynamic confident stage poses, expressive postures, matching outfits with gold trim and white skirts, ',
-            'guerrera'        => 'stylized female idol heroine in a dynamic confident pose, expressive posture and matching outfit with gold trim, ',
-            '3 chicas'        => 'three stylized young female idol figures in lively dynamic poses with slight head tilts and confident stances, grouped together in the center, ',
-            'tres chicas'     => 'three stylized young female idol figures in lively dynamic poses with slight head tilts and confident stances, grouped together in the center, ',
-            'al medio'        => 'placed prominently in the center of the cake, ',
-            'en el medio'     => 'placed prominently in the center of the cake, ',
-            'brillos'         => 'sparkling edible glitter, shimmer and glossy sparkle highlights, ',
-            'brillo'          => 'sparkling edible glitter, shimmer and glossy sparkle highlights, ',
-            'mujer maravilla' => 'red, blue and gold heroine theme, star motifs and tiara accent, ',
-            'wonder woman'    => 'red, blue and gold heroine theme, star motifs and tiara accent, ',
-            'anime'           => 'anime style figures with expressive poses, vivid colors and stars, ',
-            'gamer'           => 'gaming theme, controller or neon accents, ',
-            'dinosaurio'      => 'cute dinosaur figures and jungle details, ',
-            'dinosaurios'     => 'cute dinosaur figures and jungle details, ',
-            'novia'           => 'bride figurine in a graceful pose in the center, ',
-            'novio'           => 'groom figurine in a natural pose in the center, ',
-            'pareja'          => 'bride and groom figurines in a romantic pose in the center, ',
-            'birrete'         => 'graduation cap and celebratory accents, ',
-            'bautizo'         => 'soft pastel baptism motifs and delicate details, ',
-            'cancha'          => 'green soccer field details, ',
-            'balon'           => 'soccer ball decorations, ',
-            'balones'         => 'soccer ball decorations, ',
-            'trofeo'          => 'trophy decoration, ',
+        // 3. Detalles extra añadidos por el cliente (especificaciones)
+        $extraKeywordMap = [
+            'topper de jugador' => 'player topper on top, ',
+            'camiseta y numero' => 'jersey number topper on top, ',
+            'camiseta y número' => 'jersey number topper on top, ',
+            'campo de futbol'   => 'green soccer field top with white lines, ',
+            'campo de fútbol'   => 'green soccer field top with white lines, ',
+            'cancha'            => 'green soccer field top with white lines, ',
+            'futbol'            => 'soccer accents on top, ',
+            'fútbol'            => 'soccer accents on top, ',
+            'balon'             => 'mini soccer ball on top, ',
+            'balón'             => 'mini soccer ball on top, ',
+            'balones'           => 'mini soccer balls on top, ',
+            'trofeo'            => 'small trophy on top, ',
+            'esferas'           => 'decorative spheres around cake, ',
+            'bordes prolijos'   => 'neat piped borders, ',
+            'bano drip'         => 'drip glaze accent, ',
+            'baño drip'         => 'drip glaze accent, ',
+            'macarons'          => 'macarons on top, ',
+            'brillos'           => 'subtle shimmer, ',
+            'brillo'            => 'subtle shimmer, ',
+            'grageas'           => 'sprinkles accents, ',
+            'flores'            => 'floral accents, ',
+            'perlas'            => 'pearl accents, ',
+            'birrete'           => 'graduation cap accent, ',
         ];
 
-        $searchCorpus = mb_strtolower($rawSpecs . ' ' . $data['tematica'] . ' ' . $guideVisionDesc);
-        $mappedHints  = '';
-        foreach ($keywordMap as $needle => $visualHint) {
-            if (str_contains($searchCorpus, $needle) && !str_contains($mappedHints, $visualHint)) {
-                $mappedHints .= $visualHint;
-            }
-        }
-        $mappedHints = mb_substr($mappedHints, 0, 290);
-
-        $customVisualPrompt = '';
+        $extrasPrompt = '';
         if ($hasCustomSpecs) {
-            $cleanSpecs = preg_replace('/[^\p{L}\p{N}\s,.-]/u', '', $rawSpecs);
-            $cleanSpecs = mb_substr(trim((string) $cleanSpecs), 0, 150);
-            if ($cleanSpecs !== '') {
-                $specsLower    = mb_strtolower($cleanSpecs);
-                $extraEmphasis = '';
-                if (str_contains($specsLower, '3 chicas') || str_contains($specsLower, 'tres chicas')) {
-                    $extraEmphasis .= ' Three stylized female idol cake toppers in dynamic, lively poses with angled shoulders, natural movement and expressive stances in the middle of the cake, wearing dark and gold cropped jackets and white skirts.';
+            $specsLower = mb_strtolower($rawSpecs);
+            $extraHints = '';
+            foreach ($extraKeywordMap as $needle => $visualHint) {
+                if (str_contains($specsLower, $needle) && !str_contains($extraHints, $visualHint)) {
+                    $extraHints .= $visualHint;
                 }
-                if (str_contains($specsLower, 'brillo') || str_contains($specsLower, 'glitter') || str_contains($specsLower, 'brillitos')) {
-                    $extraEmphasis .= ' Sparkling edible glitter and shimmer highlights across the cake.';
-                }
-                $customVisualPrompt = "Must include: {$mappedHints}{$extraEmphasis} Note: {$cleanSpecs}. ";
             }
-        }
-
-        $themeGuidePrompt = '';
-        if ($hasGuidePrompt) {
-            if ($guideVisionDesc !== '') {
-                $cleanGuide       = preg_replace('/[^\p{L}\p{N}\s,.-]/u', '', $guideVisionDesc);
-                $themeGuidePrompt = "Reference style: {$cleanGuide} Match outfits, colors and expressive poses as cake toppers. {$mappedHints}";
-            } elseif ($hasThemeGuide) {
-                $themeGuidePrompt = "Match outfits, colors and lively poses from the reference photo as cake toppers. {$mappedHints}";
+            $cleanSpecs = $this->limpiarTextoMotivo($rawSpecs, 100);
+            if ($extraHints !== '') {
+                $extrasPrompt = "Extra accents: {$extraHints}";
+            } elseif ($cleanSpecs !== '') {
+                $extrasPrompt = "Extra accents: {$cleanSpecs}. ";
             }
-        }
-
-        $nivelLower = mb_strtolower($nivelInput);
-        if (str_contains($nivelLower, 'básico') || str_contains($nivelLower, 'basico')) {
-            $levelPrompt = 'clean classic bakery cake design with neat frosting and tidy presentation, ';
-        } elseif (str_contains($nivelLower, 'destacado')) {
-            $levelPrompt = 'celebration cake with decorative piping, pearl accents, sculpted details and cake toppers, ';
-        } else {
-            $levelPrompt = 'detailed celebration cake with decorations, stars and attractive presentation, ';
         }
 
         $edadFechaInput = trim((string) ($data['edad_fecha'] ?? $request->input('edad_fecha', '')));
-        $ageDatePrompt  = $edadFechaInput !== '' ? 'Decorative celebratory cake topper without text. ' : '';
-        $themePromptPart = $hasGuidePrompt
-            ? "{$themeGuidePrompt} {$themeBoost}. "
-            : "Occasion and theme: {$data['tematica']}. {$themeBoost}. ";
+        $agePrompt = '';
+        if ($edadFechaInput !== '' && preg_match('/(\d+)/', $edadFechaInput, $ageMatch)) {
+            $agePrompt = "Single small number {$ageMatch[1]} accent on front. ";
+        }
 
-        $montarFotoEnTorta = $request->boolean('montar_foto_en_torta', false);
-        $photoAnglePrompt = $montarFotoEnTorta
-            ? 'Three-quarter high-angle bakery view showing a wide circular top surface with a clean decorative frosting border around the top edge, '
-            : '';
-
-        $prompt = "{$customVisualPrompt}{$ageDatePrompt}{$tiersPrompt}{$levelPrompt}{$photoAnglePrompt}Full-frame wide bakery photography showing the ENTIRE {$shapeEnglish} from top to bottom and left to right with ample space around all edges so the whole cake is completely visible and never cut off. {$sizeDesc}, {$flavorDesc} with {$fillingDesc}. {$themePromptPart}Consistent geometry across all tiers matching {$shapeEnglish}, whole cake and base clearly visible, warm bakery lighting. No text, no letters, no numbers, no watermarks.";
-
-        if (mb_strlen($prompt) > 1950) {
-            $prompt = mb_substr($prompt, 0, 1950);
+        // Prompt final corto y ordenado para que FLUX no corte el cierre
+        $prompt = "{$mainSubjectPrompt}{$structurePrompt}{$extrasPrompt}{$agePrompt}Studio product photo, clean background, sharp focus, full cake visible.";
+        $prompt = preg_replace('/\s+/', ' ', trim((string) $prompt));
+        if (mb_strlen($prompt) > 950) {
+            $prompt = mb_substr($prompt, 0, 950);
         }
 
         try {
@@ -462,19 +534,10 @@ class CakeDesignController extends Controller
             $fileName    = 'tortas/cake_' . uniqid() . '.jpg';
             Storage::disk('public')->put($fileName, $imageBinary);
 
-            $dedicatoria = trim((string) ($data['dedicatoria'] ?? ''));
-            if ($montarFotoEnTorta && $hasPhoto) {
-                $this->composeCakeOverlay(
-                    $fileName,
-                    $request->file('foto_referencia')->getRealPath(),
-                    $formaSeleccionada
-                );
-            }
-
-            $basePrecio = self::TAMANO_PRECIOS[$data['tamano']] ?? 85.00;
+            $dedicatoria     = trim((string) ($data['dedicatoria'] ?? ''));
+            $basePrecio      = self::TAMANO_PRECIOS[$data['tamano']] ?? 85.00;
             $precioCalculado = round($basePrecio + max(0, $pisosNum - 1) * self::RECARGO_POR_PISO_EXTRA, 2);
-
-            $usuarioNombre = trim((string) ($data['usuario_nombre'] ?? ''))
+            $usuarioNombre   = trim((string) ($data['usuario_nombre'] ?? ''))
                 ?: (optional($request->user())->name ?: 'Cliente Diogo');
 
             $ocasionCorta = 'Cumpleaños';
@@ -501,7 +564,7 @@ class CakeDesignController extends Controller
                 'sabor'                 => mb_substr((string) $data['sabor'], 0, 100),
                 'relleno'               => mb_substr((string) $data['relleno'], 0, 100),
                 'especificaciones'      => $rawSpecs !== '' ? mb_substr($rawSpecs, 0, 1000) : null,
-                'guide_prompt'          => $guideVisionDesc !== '' ? mb_substr($guideVisionDesc, 0, 1500) : null,
+                'guide_prompt'          => $guideVisionDesc !== '' ? mb_substr($guideVisionDesc, 0, 2000) : null,
                 'dedicatoria'           => $dedicatoria !== '' ? mb_substr($dedicatoria, 0, 300) : null,
                 'precio'                => $precioCalculado,
                 'reutilizaciones_count' => 0,
@@ -511,13 +574,13 @@ class CakeDesignController extends Controller
             ]);
 
             $formateador = app(HistorialTortaController::class);
-            $imageUrl = asset('storage/' . $fileName);
+            $imageUrl    = asset('storage/' . $fileName);
 
             return response()->json([
                 'success'           => true,
                 'image_url'         => $imageUrl,
                 'cake'              => $formateador->formatearTorta($cakeRecord),
-                'used_foto'         => $montarFotoEnTorta && $hasPhoto,
+                'used_foto'         => $hasPhoto,
                 'used_guia_tema'    => $hasGuidePrompt,
                 'guide_description' => $guideVisionDesc !== '' ? $guideVisionDesc : null,
                 'forma'             => $formaSeleccionada,
@@ -564,6 +627,7 @@ class CakeDesignController extends Controller
 
         @set_time_limit(60);
 
+        $mimeType = 'image/jpeg';
         if (extension_loaded('gd')) {
             $src = @imagecreatefromstring($imageBytes);
             if ($src) {
@@ -581,6 +645,7 @@ class CakeDesignController extends Controller
                     $resized = ob_get_clean();
                     if ($resized !== false && $resized !== '') {
                         $imageBytes = $resized;
+                        $mimeType = 'image/jpeg';
                     }
                     imagedestroy($dst);
                 }
@@ -588,205 +653,53 @@ class CakeDesignController extends Controller
             }
         }
 
-        $dataUriImage = 'data:image/jpeg;base64,' . base64_encode($imageBytes);
-        $occasionHint = $contexto !== '' ? " The cake occasion is {$contexto}." : '';
-        $visionPrompt = "Identify the character, figure, or main theme in this image and write a concise, complete single paragraph in plain English without bullet points, asterisks, or markdown formatting, describing its dominant colors, costume or signature accessories (such as stars, tiara, cape, emblems, or motifs), and overall style so they can be turned into cake decorations and toppers. End with a complete sentence and do not mention file names.{$occasionHint}";
-        $visionModel = '@cf/mistralai/mistral-small-3.1-24b-instruct';
+        $contextNote = $contexto !== '' ? " for a {$contexto} cake" : " for a custom cake";
+        $instruction = "Write a single short plain sentence (maximum 35 words, no bullet points or numbered lists) describing only the main subject, pose, and key visual details in this image{$contextNote} in English.";
+
+        $http = Http::withToken($apiToken)->timeout(60);
+        if (app()->environment('local')) {
+            $http = $http->withoutVerifying();
+        }
 
         try {
-            $http = Http::withToken($apiToken)
-                ->timeout(25)
-                ->connectTimeout(8);
-
-            if (app()->environment('local')) {
-                $http = $http->withoutVerifying();
-            }
-
-            $cleanDescription = function (string $raw): string {
-                $text = str_replace(['**', '*', ' - '], ['', '', ', '], $raw);
-                $text = preg_replace('/\s+/', ' ', $text);
-                return trim((string) $text);
-            };
-
+            $dataUri = 'data:' . $mimeType . ';base64,' . base64_encode($imageBytes);
             $res = $http->post(
-                "https://api.cloudflare.com/client/v4/accounts/{$accountId}/ai/run/{$visionModel}",
+                "https://api.cloudflare.com/client/v4/accounts/{$accountId}/ai/run/@cf/mistralai/mistral-small-3.1-24b-instruct",
                 [
-                    'messages' => [
+                    'max_tokens' => 140,
+                    'messages'   => [
                         [
-                            'role'    => 'user',
+                            'role' => 'user',
                             'content' => [
-                                [
-                                    'type' => 'text',
-                                    'text' => $visionPrompt,
-                                ],
-                                [
-                                    'type'      => 'image_url',
-                                    'image_url' => [
-                                        'url' => $dataUriImage,
-                                    ],
-                                ],
+                                ['type' => 'text', 'text' => $instruction],
+                                ['type' => 'image_url', 'image_url' => ['url' => $dataUri]],
                             ],
                         ],
                     ],
-                    'max_tokens' => 260,
                 ]
             );
 
-            if ($res->successful()) {
-                Log::info('Respuesta Mistral Vision (messages)', [
-                    'body' => $res->json(),
-                ]);
-                $desc = $cleanDescription((string) (
-                    $res->json('result.response')
-                    ?? $res->json('result.description')
-                    ?? $res->json('result.answer')
-                    ?? $res->json('result.choices.0.message.content')
-                    ?? ''
-                ));
-                if ($desc !== '') {
-                    return $desc;
-                }
-            } else {
-                Log::warning('Cloudflare vision mistral (messages) falló', [
+            if ($res->failed()) {
+                Log::warning('Cloudflare Mistral Vision error en extractGuidePrompt', [
                     'status' => $res->status(),
                     'body'   => $res->body(),
                 ]);
+                return '';
             }
 
-            $resFallback = $http->post(
-                "https://api.cloudflare.com/client/v4/accounts/{$accountId}/ai/run/{$visionModel}",
-                [
-                    'image'      => $dataUriImage,
-                    'prompt'     => $visionPrompt,
-                    'max_tokens' => 260,
-                ]
-            );
+            Log::info('Respuesta Mistral Vision (messages)', ['body' => $res->json()]);
 
-            if ($resFallback->successful()) {
-                Log::info('Respuesta Mistral Vision (fallback)', [
-                    'body' => $resFallback->json(),
-                ]);
-                $desc = $cleanDescription((string) (
-                    $resFallback->json('result.response')
-                    ?? $resFallback->json('result.description')
-                    ?? $resFallback->json('result.answer')
-                    ?? $resFallback->json('result.choices.0.message.content')
-                    ?? ''
-                ));
-                if ($desc !== '') {
-                    return $desc;
-                }
-            } else {
-                Log::warning('Cloudflare vision mistral (fallback) falló', [
-                    'status' => $resFallback->status(),
-                    'body'   => $resFallback->body(),
-                ]);
-            }
+            $rawDesc = trim((string) (
+                $res->json('result.choices.0.message.content')
+                ?? $res->json('result.response')
+                ?? $res->json('result.description')
+                ?? (is_string($res->json('result')) ? $res->json('result') : '')
+            ));
+
+            return $this->limpiarTextoMotivo($rawDesc, 220);
         } catch (\Throwable $e) {
-            Log::warning('Excepción en describeBytesForCake', [
-                'error' => $e->getMessage(),
-            ]);
+            Log::warning('Excepción en Cloudflare Mistral Vision: ' . $e->getMessage());
+            return '';
         }
-
-        return '';
-    }
-
-    private function composeCakeOverlay(
-        string $cakeRelativePath,
-        string $uploadedPhotoPath,
-        string $forma
-    ): void {
-        if (!extension_loaded('gd')) {
-            return;
-        }
-
-        $cakeFullPath = Storage::disk('public')->path($cakeRelativePath);
-        if (!file_exists($cakeFullPath)) {
-            return;
-        }
-
-        $cakeImg = @imagecreatefromstring(file_get_contents($cakeFullPath));
-        if (!$cakeImg) {
-            return;
-        }
-
-        $cakeW = imagesx($cakeImg);
-        $cakeH = imagesy($cakeImg);
-
-        if (file_exists($uploadedPhotoPath)) {
-            $refImg = @imagecreatefromstring(file_get_contents($uploadedPhotoPath));
-            if ($refImg) {
-                $refW = imagesx($refImg);
-                $refH = imagesy($refImg);
-                $diameter = (int) round(min($cakeW, $cakeH) * 0.42);
-                $targetW  = $diameter;
-                $targetH  = $forma === 'Rectangular'
-                    ? (int) round($diameter * 0.78)
-                    : (int) round($diameter * 0.86);
-
-                $scaledRef = imagecreatetruecolor($targetW, $targetH);
-                imagealphablending($scaledRef, false);
-                imagesavealpha($scaledRef, true);
-                imagecopyresampled($scaledRef, $refImg, 0, 0, 0, 0, $targetW, $targetH, $refW, $refH);
-
-                $maskedRef = imagecreatetruecolor($targetW, $targetH);
-                imagealphablending($maskedRef, false);
-                imagesavealpha($maskedRef, true);
-                $transparent = imagecolorallocatealpha($maskedRef, 0, 0, 0, 127);
-                imagefill($maskedRef, 0, 0, $transparent);
-
-                $cx = ($targetW - 1) / 2.0;
-                $cy = ($targetH - 1) / 2.0;
-                $rx = $targetW / 2.0;
-                $ry = $targetH / 2.0;
-
-                for ($y = 0; $y < $targetH; $y++) {
-                    for ($x = 0; $x < $targetW; $x++) {
-                        $dx   = ($x - $cx) / $rx;
-                        $dy   = ($y - $cy) / $ry;
-                        $dist = sqrt(($dx * $dx) + ($dy * $dy));
-                        if ($dist <= 1.0) {
-                            $rgba = imagecolorat($scaledRef, $x, $y);
-                            $a    = ($rgba & 0x7F000000) >> 24;
-                            if ($dist > 0.96) {
-                                $edgeAlpha = (int) min(127, $a + (($dist - 0.96) / 0.04) * 90);
-                                $r = ($rgba >> 16) & 0xFF;
-                                $g = ($rgba >> 8) & 0xFF;
-                                $b = $rgba & 0xFF;
-                                $col = imagecolorallocatealpha($maskedRef, $r, $g, $b, $edgeAlpha);
-                                imagesetpixel($maskedRef, $x, $y, $col);
-                            } else {
-                                imagesetpixel($maskedRef, $x, $y, $rgba);
-                            }
-                        }
-                    }
-                }
-
-                $dstX = (int) round(($cakeW - $targetW) / 2);
-                $dstY = $forma === 'Rectangular'
-                    ? (int) round($cakeH * 0.24)
-                    : (int) round($cakeH * 0.22);
-
-                imagealphablending($cakeImg, true);
-                $borderColor = imagecolorallocatealpha($cakeImg, 216, 160, 224, 25);
-                imagesetthickness($cakeImg, 6);
-                imageellipse(
-                    $cakeImg,
-                    (int) round($dstX + ($targetW / 2)),
-                    (int) round($dstY + ($targetH / 2)),
-                    $targetW + 8,
-                    $targetH + 8,
-                    $borderColor
-                );
-                imagecopy($cakeImg, $maskedRef, $dstX, $dstY, 0, 0, $targetW, $targetH);
-
-                imagedestroy($maskedRef);
-                imagedestroy($scaledRef);
-                imagedestroy($refImg);
-            }
-        }
-
-        imagejpeg($cakeImg, $cakeFullPath, 93);
-        imagedestroy($cakeImg);
     }
 }

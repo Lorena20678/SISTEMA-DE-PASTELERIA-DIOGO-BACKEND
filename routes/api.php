@@ -35,7 +35,8 @@ Route::post('/reclamaciones', [ReclamoController::class, 'store']);
 // Ruta pública para generar imágenes con IA
 Route::post('/ai-generations/generate', [AiGenerationController::class, 'generateImage']);
 
-// Rutas públicas para extracción previa de prompt y generación de tortas con IA
+// Rutas públicas para cotización, extracción previa de prompt y generación de tortas con IA
+Route::post('/cakes/quote', [CakeDesignController::class, 'quote']);
 Route::post('/cakes/extract-guide-prompt', [CakeDesignController::class, 'extractGuidePrompt']);
 Route::post('/cakes/generate', [CakeDesignController::class, 'generate']);
 Route::post('/cakes', [CakeDesignController::class, 'store']);
