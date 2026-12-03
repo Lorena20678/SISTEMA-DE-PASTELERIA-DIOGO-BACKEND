@@ -161,7 +161,7 @@ pasteleria-diogo-backend/
 
 ---
 
-## 🔒 Buenas Prácticas y Seguridad
+## Buenas Prácticas y Seguridad
 
 - Los archivos `.env` y carpetas de dependencias (`vendor/`, `node_modules/`) están excluidos mediante `.gitignore` para no exponer credenciales ni archivos pesados en GitHub.
 - Se recomienda mantener credenciales sensibles únicamente en entornos locales o variables de entorno seguras.
