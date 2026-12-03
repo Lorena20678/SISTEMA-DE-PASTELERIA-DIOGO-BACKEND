@@ -29,75 +29,61 @@ Para iniciar el contenedor en segundo plano:
 
 ```bash
 docker compose up -d
-```
-
 Para verificar que esté activo:
 
-```bash
+Bash
 docker ps
-```
+Requisitos e Instalación Local
+Requisitos previos
+PHP (compatible con tu versión de Laravel) y Composer
 
----
+Docker Desktop con soporte para docker compose
 
-## Requisitos e Instalación Local
+Pasos de instalación
+Instalar dependencias de PHP:
 
-### Requisitos previos
-- PHP (compatible con tu versión de Laravel) y Composer
-- Docker Desktop con soporte para `docker compose`
+Bash
+composer install
+Configurar variables de entorno:
 
-### Pasos de instalación
+Copia .env.example a .env y genera la clave de aplicación:
 
-1. **Instalar dependencias de PHP:**
+Bash
+cp .env.example .env
+php artisan key:generate
+Configura en .env la conexión a la base de datos MySQL levantada con Docker:
 
-   ```bash
-   composer install
-   ```
+Fragmento de código
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=diogo
+DB_USERNAME=root
+DB_PASSWORD=3456
+(Ajusta DB_PASSWORD si definiste un valor distinto para DB_ROOT_PASSWORD.)
 
-2. **Configurar variables de entorno:**
+Ejecutar migraciones y seeders:
 
-   Copia `.env.example` a `.env` y genera la clave de aplicación:
+Bash
+php artisan migrate --seed
+(Si prefieres correr solo las migraciones, usa php artisan migrate.)
 
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
+Iniciar el servidor de desarrollo:
 
-   Configura en `.env` la conexión a la base de datos MySQL levantada con Docker:
+Bash
+php artisan serve
+Por defecto, el backend quedará disponible en http://127.0.0.1:8000.
 
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=diogo
-   DB_USERNAME=root
-   DB_PASSWORD=3456
-   ```
-   *(Ajusta `DB_PASSWORD` si definiste un valor distinto para `DB_ROOT_PASSWORD`.)*
-
-3. **Ejecutar migraciones y seeders:**
-
-   ```bash
-   php artisan migrate --seed
-   ```
-   *(Si prefieres correr solo las migraciones, usa `php artisan migrate`.)*
-
-4. **Iniciar el servidor de desarrollo:**
-
-   ```bash
-   php artisan serve
-   ```
-
-   Por defecto, el backend quedará disponible en `http://127.0.0.1:8000`.
-
----
-
-## Estructura Principal del Backend
-
-```text
+Estructura Principal del Backend
+Plaintext
 pasteleria-diogo-backend/
 ├── app/
 │   ├── Http/Controllers/
-│   │   ├── Api/CakeDesignController.php
+│   │   ├── AiGenerationController.php
+│   │   ├── Api/
+│   │   │   ├── AboutTeamController.php
+│   │   │   ├── CakeDesignController.php
+│   │   │   └── HistorialTortaController.php
 │   │   ├── AuthController.php
 │   │   ├── Controller.php
 │   │   ├── CustomizationOptionController.php
@@ -117,9 +103,14 @@ pasteleria-diogo-backend/
 │   └── Providers/
 ├── bootstrap/
 ├── config/
+│   ├── services.php
+│   └── session.php
 ├── database/
 │   ├── factories/UserFactory.php
 │   ├── migrations/
+│   │   ├── 0001_01_01_000000_create_users_table.php
+│   │   ├── 0001_01_01_000001_create_cache_table.php
+│   │   ├── 0001_01_01_000002_create_jobs_table.php
 │   │   ├── 2026_09_22_031337_create_customization_options_table.php
 │   │   ├── 2026_09_22_031352_create_products_table.php
 │   │   ├── 2026_09_22_031403_create_ai_generations_table.php
@@ -135,6 +126,7 @@ pasteleria-diogo-backend/
 │       ├── PasteleriaSeeder.php
 │       └── ProductSeeder.php
 ├── public/
+│   ├── index.php
 │   └── storage/
 ├── routes/
 │   ├── api.php
@@ -149,41 +141,50 @@ pasteleria-diogo-backend/
 ├── phpunit.xml
 ├── README.md
 └── vite.config.js
-```
+app/Http/Controllers/ — Controladores de autenticación (AuthController), opciones de personalización (CustomizationOptionController), pedidos (OrderController, OrderItemController), productos (ProductController), reclamos (ReclamoController), generación IA (AiGenerationController) y API de tortas/equipo (Api/CakeDesignController.php, Api/HistorialTortaController.php, Api/AboutTeamController.php).
 
-- `app/Http/Controllers/` — Controladores de autenticación (`AuthController`), opciones de personalización (`CustomizationOptionController`), pedidos (`OrderController`, `OrderItemController`), productos (`ProductController`), reclamos (`ReclamoController`) y diseño de tortas con IA (`Api/CakeDesignController.php`).
-- `app/Models/` — Modelos Eloquent (`AiGeneration`, `CakeDesign`, `CustomizationOption`, `Order`, `OrderItem`, `Product`, `Reclamo`, `User`).
-- `database/migrations/` — Migraciones de tablas y columnas (`customization_options`, `products`, `ai_generations`, `orders`, `order_items`, `personal_access_tokens`, `reclamos`, `sabor` en `products`, `cake_designs` y contador de reutilización en `cake_designs`).
-- `database/seeders/` — Datos iniciales y de prueba (`DatabaseSeeder`, `PasteleriaSeeder`, `ProductSeeder`).
-- `routes/api.php` — Definición de rutas de la API.
-- `storage/app/public/tortas/` — Imágenes generadas/almacenadas de tortas (`cake_*.jpg`).
-- `docker-compose.yml` — Definición del servicio MySQL 8.0.
+app/Models/ — Modelos Eloquent (AiGeneration, CakeDesign, CustomizationOption, Order, OrderItem, Product, Reclamo, User).
 
----
+database/migrations/ — Migraciones de tablas y columnas (users, cache, jobs, customization_options, products, ai_generations, orders, order_items, personal_access_tokens, reclamos, sabor en products, cake_designs y contador de reutilización en cake_designs).
 
-## Buenas Prácticas y Seguridad
+database/seeders/ — Datos iniciales y de prueba (DatabaseSeeder, PasteleriaSeeder, ProductSeeder).
 
-- Los archivos `.env` y carpetas de dependencias (`vendor/`, `node_modules/`) están excluidos mediante `.gitignore` para no exponer credenciales ni archivos pesados en GitHub.
-- Se recomienda mantener credenciales sensibles únicamente en entornos locales o variables de entorno seguras.
+routes/api.php — Definición de rutas de la API.
 
----
+storage/app/public/tortas/ — Imágenes generadas/almacenadas de tortas (cake_*.jpg).
 
-## Historial de Versiones
+docker-compose.yml — Definición del servicio MySQL 8.0.
 
-### v1.0.0 — Arquitectura desacoplada y base de datos inicial (04/06/2026 – 09/2026)
-- Definición de la arquitectura desacoplada del sistema y modelo de negocio de **Diogo** (iniciado previamente bajo la base de **Tortas Shana**).
-- Diseño de las tablas principales en MySQL (usuarios, productos, pedidos, detalle de pedido, estados de pedido, categorías y carrito) y configuración del entorno (`docker-compose.yml` con MySQL 8.0 / XAMPP / PHP 8.4).
+Buenas Prácticas y Seguridad
+Los archivos .env y carpetas de dependencias (vendor/, node_modules/) están excluidos mediante .gitignore para no exponer credenciales ni archivos pesados en GitHub.
 
-### v1.1.0 — Prototipo de personalización y primeros formularios (27/10/2026)
-- Definición de recursos visuales y estructura de personalización para tamaños, ingredientes, rellenos y decoración.
+Se recomienda mantener credenciales sensibles únicamente en entornos locales o variables de entorno seguras.
 
-### v1.2.0 — Seguridad frente a inyección SQL (02/11/2026)
-- Pruebas y correcciones de seguridad en el backend frente a vulnerabilidades de inyección SQL.
+Historial de Versiones
+v1.0.0 — Arquitectura desacoplada y base de datos inicial (04/06/2026 – 09/2026)
+Definición de la arquitectura desacoplada del sistema y modelo de negocio de Diogo (iniciado previamente bajo la base de Tortas Shana).
 
-### v1.3.0 — Personalización con IA, pedidos y flujo de compra (12/11/2026 – 30/11/2026)
-- **Módulo de diseño con IA:** Desarrollo y revisión de generación de imágenes personalizadas (`AiGenerationController.php`, integración con Cloudflare Workers AI y revisión de opciones de generación).
-- **Pedidos y base de datos:** Avances en el registro de pedidos (`guardar_pedido.php` / tabla de pedidos y esquema de tablas en MySQL), subida de imágenes de referencia y respuesta de confirmación.
+Diseño de las tablas principales en MySQL (usuarios, productos, pedidos, detalle de pedido, estados de pedido, categorías y carrito) y configuración del entorno (docker-compose.yml con MySQL 8.0 / XAMPP / PHP 8.4).
 
-### v1.4.0 — Persistencia real del historial de tortas y ajustes finales (01/12/2026 – 02/12/2026)
-- **Persistencia real del historial de tortas:** Reemplazo de datos simulados/ficticios por registros reales y persistentes en la base de datos de Laravel, permitiendo registrar, consultar y reutilizar diseños generados al instante junto con la personalización asistida por IA.
-- **Cálculo y filtros del sistema:** Avances en precios dinámicos, filtros de búsqueda de productos, cálculo automático de precios según características de la torta (`DisenoController.php`) y corrección de rutas/errores 404 en Laravel.
+v1.1.0 — Prototipo de personalización y primeros formularios (27/10/2026)
+Definición de recursos visuales y estructura de personalización para tamaños, ingredientes, rellenos y decoración.
+
+v1.2.0 — Seguridad frente a inyección SQL (02/11/2026)
+Pruebas y correcciones de seguridad en el backend frente a vulnerabilidades de inyección SQL.
+
+v1.3.0 — Personalización con IA, pedidos y flujo de compra (12/11/2026 – 30/11/2026)
+Módulo de diseño con IA: Desarrollo y revisión de generación de imágenes personalizadas (AiGenerationController.php, integración con Cloudflare Workers AI y revisión de opciones de generación).
+
+Pedidos y base de datos: Avances en el registro de pedidos (guardar_pedido.php / tabla de pedidos y esquema de tablas en MySQL), subida de imágenes de referencia y respuesta de confirmación.
+
+v1.4.0 — Persistencia real del historial de tortas y ajustes finales (01/12/2026 – 02/12/2026)
+Persistencia real del historial de tortas: Reemplazo de datos simulados/ficticios por registros reales y persistentes en la base de datos de Laravel, permitiendo registrar, consultar y reutilizar diseños generados al instante junto con la personalización asistida por IA.
+
+Cálculo y filtros del sistema: Avances en precios dinámicos, filtros de búsqueda de productos, cálculo automático de precios según características de la torta (DisenoController.php) y corrección de rutas/errores 404 en Laravel.
+
+v1.5.0 — Depuración, sincronización de esquemas y limpieza de rutas (03/12/2026)
+Configuración y punto de entrada: Limpieza de config/services.php (retiro de integración Gemini no utilizada), revisión de config/session.php y verificación de public/index.php.
+
+Migraciones, factory y seeders: Revisión e indexación de migraciones (users, sessions, cache, jobs, customization_options, products, ai_generations, orders, order_items, personal_access_tokens, reclamos, sabor en products, cake_designs y contador de reutilización en cake_designs), ajuste de UserFactory.php y alineación/idempotencia en DatabaseSeeder.php, PasteleriaSeeder.php y ProductSeeder.php.
+
+Rutas y documentación: Limpieza y orden de routes/api.php, verificación de routes/console.php y routes/web.php, y actualización de README.md.
