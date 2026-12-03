@@ -74,8 +74,9 @@ Bash
 php artisan serve
 Por defecto, el backend quedará disponible en http://127.0.0.1:8000.
 
-Estructura Principal del Backend
-Plaintext
+## Estructura Principal del Backend
+
+```text
 pasteleria-diogo-backend/
 ├── app/
 │   ├── Http/Controllers/
@@ -88,7 +89,6 @@ pasteleria-diogo-backend/
 │   │   ├── Controller.php
 │   │   ├── CustomizationOptionController.php
 │   │   ├── OrderController.php
-│   │   ├── OrderItemController.php
 │   │   ├── ProductController.php
 │   │   └── ReclamoController.php
 │   ├── Models/
@@ -96,7 +96,6 @@ pasteleria-diogo-backend/
 │   │   ├── CakeDesign.php
 │   │   ├── CustomizationOption.php
 │   │   ├── Order.php
-│   │   ├── OrderItem.php
 │   │   ├── Product.php
 │   │   ├── Reclamo.php
 │   │   └── User.php
@@ -141,17 +140,21 @@ pasteleria-diogo-backend/
 ├── phpunit.xml
 ├── README.md
 └── vite.config.js
-app/Http/Controllers/ — Controladores de autenticación (AuthController), opciones de personalización (CustomizationOptionController), pedidos (OrderController, OrderItemController), productos (ProductController), reclamos (ReclamoController), generación IA (AiGenerationController) y API de tortas/equipo (Api/CakeDesignController.php, Api/HistorialTortaController.php, Api/AboutTeamController.php).
+app/Http/Controllers/ — Controladores de autenticación (AuthController), opciones de personalización (CustomizationOptionController), pedidos (OrderController), productos (ProductController), reclamos (ReclamoController), generación con IA (AiGenerationController) y endpoints de tortas y equipo (Api/CakeDesignController.php, Api/HistorialTortaController.php, Api/AboutTeamController.php).
 
-app/Models/ — Modelos Eloquent (AiGeneration, CakeDesign, CustomizationOption, Order, OrderItem, Product, Reclamo, User).
+app/Models/ — Modelos Eloquent (AiGeneration, CakeDesign, CustomizationOption, Order, Product, Reclamo, User).
 
-database/migrations/ — Migraciones de tablas y columnas (users, cache, jobs, customization_options, products, ai_generations, orders, order_items, personal_access_tokens, reclamos, sabor en products, cake_designs y contador de reutilización en cake_designs).
+config/ — Configuración de servicios externos (services.php, sin integraciones en desuso) y manejo de sesiones (session.php).
 
-database/seeders/ — Datos iniciales y de prueba (DatabaseSeeder, PasteleriaSeeder, ProductSeeder).
+database/migrations/ — Migraciones de tablas y columnas (users, password_reset_tokens, sessions, cache, cache_locks, jobs, job_batches, failed_jobs, customization_options, products, ai_generations, orders, order_items, personal_access_tokens, reclamos, sabor en products, cake_designs y contador de reutilización en cake_designs).
 
-routes/api.php — Definición de rutas de la API.
+database/seeders/ — Datos iniciales y de catálogo (DatabaseSeeder, PasteleriaSeeder, ProductSeeder), respaldados por database/factories/UserFactory.php.
 
-storage/app/public/tortas/ — Imágenes generadas/almacenadas de tortas (cake_*.jpg).
+public/index.php — Punto de entrada HTTP de Laravel que inicializa la aplicación y procesa las peticiones.
+
+routes/ — Rutas REST de la aplicación en api.php, comandos CLI en console.php y ruta web base en web.php.
+
+storage/app/public/tortas/ — Imágenes generadas o almacenadas de tortas (cake_*.jpg).
 
 docker-compose.yml — Definición del servicio MySQL 8.0.
 
