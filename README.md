@@ -106,3 +106,27 @@ docker ps
 
 - Los archivos `.env` y carpetas de dependencias (`vendor/`, `node_modules/`) están excluidos mediante `.gitignore` para no exponer credenciales ni archivos pesados en GitHub.
 - Se recomienda mantener credenciales sensibles únicamente en entornos locales o variables de entorno seguras.
+
+## 📋 Historial de Versiones
+
+### v1.4.0 — Persistencia real del historial de tortas y ajustes finales (01/12/2026 – 02/12/2026)
+- **Persistencia real del historial de tortas:** Reemplazo de datos simulados/ficticios por registros reales y persistentes en la base de datos de Laravel, permitiendo registrar, consultar y reutilizar diseños generados al instante junto con la personalización asistida por IA.
+- **Cálculo y filtros del sistema:** Avances en precios dinámicos, filtros de búsqueda de productos, cálculo automático de precios según características de la torta (`DisenoController.php`) y corrección de rutas/errores 404 en Laravel.
+
+### v1.3.0 — Personalización con IA, pedidos y flujo de compra (12/11/2026 – 30/11/2026)
+- **Módulo de diseño con IA:** Desarrollo y revisión de generación de imágenes personalizadas (`AiGenerationController.php`, integración con Cloudflare Workers AI y revisión de opciones de generación).
+- **Pedidos y base de datos:** Avances en el registro de pedidos (`guardar_pedido.php` / tabla de pedidos y esquema de tablas en MySQL), subida de imágenes de referencia y respuesta de confirmación.
+
+### v1.2.0 — Seguridad frente a inyección SQL (02/11/2026)
+- Pruebas y correcciones de seguridad en el backend frente a vulnerabilidades de inyección SQL.
+
+### v1.1.0 — Prototipo de personalización y primeros formularios (27/10/2026)
+- Definición de recursos visuales y estructura de personalización para tamaños, ingredientes, rellenos y decoración.
+
+### v1.0.0 — Arquitectura desacoplada y base de datos inicial (04/06/2026 – 09/2026)
+- Definición de la arquitectura desacoplada del sistema y modelo de negocio de **Diogo** (anteriormente iniciado con el prototipo/base de **Tortas Shana**).
+- Diseño de las tablas principales en MySQL (usuarios, productos, pedidos, detalle de pedido, estados de pedido, categorías y carrito) y configuración del entorno (`docker-compose.yml` con MySQL 8.0 / XAMPP / PHP 8.4).
+
+### Funcionalidades pendientes o por verificar
+- Verificación completa del registro/seguimiento de pedidos, panel administrativo y estados de pedido en producción/pruebas finales.
+- Confirmación de almacenamiento y calidad final de imágenes generadas por IA en todos los escenarios.
