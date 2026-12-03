@@ -6,5 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class CustomizationOption extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'category',
+        'name',
+        'extra_price',
+    ];
+
+    protected $casts = [
+        'extra_price' => 'decimal:2',
+    ];
 }

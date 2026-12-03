@@ -18,8 +18,8 @@ return new class extends Migration
             $table->decimal('precio', 8, 2);
             $table->decimal('precioActual', 8, 2);
             $table->string('imagen')->nullable();
-            $table->string('categoria')->nullable();
-            $table->boolean('is_active')->default(true);
+            $table->string('categoria')->nullable()->index();
+            $table->boolean('is_active')->default(true)->index();
             $table->timestamps();
         });
     }

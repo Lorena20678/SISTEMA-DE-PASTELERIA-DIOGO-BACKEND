@@ -1,3 +1,5 @@
+<?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,6 +29,10 @@ class Reclamo extends Model
         'tipo_reclamo',
         'detalle_reclamo',
         'pedido_cliente',
-        'estado'
+        'estado',
+    ];
+
+    protected $casts = [
+        'monto_reclamado' => 'decimal:2',
     ];
 }

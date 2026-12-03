@@ -6,9 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class AiGeneration extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'prompt_text',
+        'generated_image_url',
+        'design_details',
+    ];
 
     protected $casts = [
-        'used_foto' => 'boolean',
+        'design_details' => 'array',
     ];
 }

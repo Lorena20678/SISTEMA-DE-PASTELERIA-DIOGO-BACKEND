@@ -11,54 +11,61 @@ use Illuminate\Support\Facades\Storage;
 
 class CakeDesignController extends Controller
 {
-    /**
-     * Consulta el historial de tortas compartidas/guardadas en base de datos.
-     */
-    public function history(Request $request)
+    private const TAMANO_PRECIOS = [
+        'Mini'     => 45.00,
+        'Mediana'  => 85.00,
+        'Familiar' => 120.00,
+    ];
+
+    private const RECARGO_POR_PISO_EXTRA = 45.00;
+
+    public function quote(Request $request)
     {
-        $query = CakeDesign::query()
-            ->where('compartida_comunidad', true)
-            ->orderByDesc('premio_otorgado')
-            ->orderByDesc('reutilizaciones_count')
-            ->orderByDesc('created_at');
+        $validated = $request->validate([
+            'pisos'        => 'nullable|string|max:40',
+            'tamano'       => 'nullable|string|max:60',
+            'tematica'     => 'nullable|string|max:80',
+            'guide_prompt' => 'nullable|string|max:1500',
+        ]);
 
-        if ($request->filled('tematica') && $request->tematica !== 'Todas') {
-            $query->where('tematica', $request->tematica);
-        }
+        $pisosInput = trim((string) ($validated['pisos'] ?? '1 piso'));
+        $tamanoInput = trim((string) ($validated['tamano'] ?? 'Mediana'));
+        $tematica = strtolower(trim((string) ($validated['tematica'] ?? 'cumpleanos')));
+        $prompt = strtolower(trim((string) ($validated['guide_prompt'] ?? '')));
 
-        if ($request->filled('q')) {
-            $q = trim((string) $request->q);
-            $query->where(function ($sub) use ($q) {
-                $sub->where('usuario_nombre', 'like', "%{$q}%")
-                    ->orWhere('titulo', 'like', "%{$q}%")
-                    ->orWhere('tematica', 'like', "%{$q}%")
-                    ->orWhere('sabor', 'like', "%{$q}%")
-                    ->orWhere('relleno', 'like', "%{$q}%")
-                    ->orWhere('especificaciones', 'like', "%{$q}%");
-            });
-        }
+        $pisosNum = max(1, (int) preg_replace('/\D+/', '', $pisosInput) ?: 1);
+        $basePrecio = self::TAMANO_PRECIOS[$tamanoInput] ?? 85.00;
+        $precio = round($basePrecio + max(0, $pisosNum - 1) * self::RECARGO_POR_PISO_EXTRA, 2);
 
-        $items = $query->limit(60)->get()->map(fn (CakeDesign $cake) => $this->formatearTorta($cake));
+        $texto = "{$prompt} {$tematica}";
+        $sugerencias = match (true) {
+            str_contains($texto, 'paw patrol') || str_contains($texto, 'patrulla') || str_contains($texto, 'puppy')
+                => ['Carritos de rescate', 'Huellas y huesos', 'Rojo, azul y amarillo', 'Insignias de cachorros'],
+            str_contains($texto, 'spider') || str_contains($texto, 'hero') || str_contains($texto, 'super')
+                => ['Telarañas y estrellas', 'Rojo y azul intenso', 'Emblemas heroicos', 'Toppers llamativos'],
+            str_contains($texto, 'princess') || str_contains($texto, 'princesa') || str_contains($texto, 'unicorn')
+                => ['Corona y estrellas', 'Tonos pastel y lilas', 'Perlas delicadas', 'Detalles de fantasía'],
+            $tematica === 'boda'
+                => ['Pareja o novios al centro', 'Flores blancas y dorados', 'Perlas y encaje fino', 'Estilo romántico'],
+            $tematica === 'promocion'
+                => ['Birrete y diploma', 'Dorado y negro elegante', 'Estrellas de logro', 'Detalle festivo'],
+            $tematica === 'bautizo'
+                => ['Angelito o paloma', 'Celeste o rosado suave', 'Perlas y crucecitas', 'Acabado tierno'],
+            $tematica === 'aniversario'
+                => ['Corazones y flores', 'Dorado y rojo suave', 'Velas elegantes', 'Estilo romántico'],
+            $tematica === 'baby_shower'
+                => ['Osito o zapatitos de bebé', 'Celeste o rosado pastel', 'Estrellas y nubes', 'Acabado tierno'],
+            default
+                => ['Colores del personaje', 'Detalles decorativos', 'Toppers temáticos', 'Acabado limpio'],
+        };
 
         return response()->json([
-            'success' => true,
-            'data'    => $items,
+            'success'     => true,
+            'precio'      => $precio,
+            'sugerencias' => $sugerencias,
         ]);
     }
 
-    public function community(Request $request)
-    {
-        return $this->history($request);
-    }
-
-    public function index(Request $request)
-    {
-        return $this->history($request);
-    }
-
-    /**
-     * Guarda una torta en el historial de base de datos.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -103,60 +110,15 @@ class CakeDesignController extends Controller
             'compartida_comunidad'  => $validated['compartida_comunidad'] ?? true,
         ]);
 
+        $formateador = app(HistorialTortaController::class);
+
         return response()->json([
             'success' => true,
             'message' => 'Torta guardada en el historial',
-            'data'    => $this->formatearTorta($cake),
+            'data'    => $formateador->formatearTorta($cake),
         ], 201);
     }
 
-    /**
-     * Registra que un usuario reutilizó una torta existente y otorga/actualiza
-     * el premio al creador con mayor reutilización.
-     */
-   public function registerReuse(Request $request, CakeDesign $cakeDesign)
-{
-    $cakeDesign->increment('reutilizaciones_count');
-    $cakeDesign->refresh();
-
-    $meta = 100;
-    $maxReutilizaciones = (int) CakeDesign::max('reutilizaciones_count');
-
-    $liderActual = CakeDesign::orderByDesc('reutilizaciones_count')
-        ->orderByDesc('id')
-        ->first();
-
-    $ganoMeta = $cakeDesign->reutilizaciones_count >= $meta
-        && $cakeDesign->reutilizaciones_count >= $maxReutilizaciones;
-
-    if ($ganoMeta) {
-        CakeDesign::where('premio_otorgado', true)->update(['premio_otorgado' => false]);
-        $cakeDesign->update(['premio_otorgado' => true]);
-        $cakeDesign->refresh();
-    }
-
-    return response()->json([
-        'success' => true,
-        'meta'    => $meta,
-        'lider'   => $liderActual ? [
-            'id'              => $liderActual->id,
-            'usuario'         => $liderActual->usuario_nombre,
-            'titulo'          => $liderActual->titulo,
-            'reutilizaciones' => (int) $liderActual->reutilizaciones_count,
-            'porcentaje'      => min(100, round(((int) $liderActual->reutilizaciones_count / $meta) * 100, 1)),
-        ] : null,
-        'data'    => $this->formatearTorta($cakeDesign),
-        'premio'  => $ganoMeta ? [
-            'titulo'    => '🏆 ¡Meta de 100 reutilizaciones alcanzada!',
-            'beneficio' => 'Vale de S/ 15.00 de descuento para ' . $cakeDesign->usuario_nombre,
-            'descuento' => 15.00,
-        ] : null,
-    ]);
-}
-
-    /**
-     * Extrae el prompt visual apenas el cliente sube o selecciona una foto guía/referencia.
-     */
     public function extractGuidePrompt(Request $request)
     {
         $request->validate([
@@ -221,7 +183,6 @@ class CakeDesignController extends Controller
 
     public function generate(Request $request)
     {
-        // === [VALIDACIÓN Y CAMPOS DE ESPECIFICACIÓN] ===
         $data = $request->validate([
             'tematica'           => 'required|string',
             'forma'              => 'nullable|string',
@@ -243,21 +204,17 @@ class CakeDesignController extends Controller
         ]);
 
         $formaSeleccionada = $data['forma'] ?? 'Redonda';
-
-        // === [FORMA UNIFORME PARA TODOS LOS PISOS] ===
         $shapePromptMap = [
             'Redonda'     => 'round celebration cake with all tiers round and cylindrical',
             'Cuadrada'    => 'square celebration cake where every single tier is square with crisp straight sides and corners',
             'Corazón'     => 'heart-shaped celebration cake where every tier is heart-shaped',
             'Rectangular' => 'rectangular celebration cake where every single tier is rectangular with straight sides and distinct corners',
         ];
-
         $sizeMap = [
             'Mini'     => 'compact artisan cake for 4 to 6 people',
             'Mediana'  => 'celebration cake for 8 to 12 people',
             'Familiar' => 'large celebration cake for 16 to 20 people',
         ];
-
         $flavorMap = [
             'Chocolate'          => 'rich dark chocolate frosting and sponge',
             'Vainilla'           => 'classic vanilla frosting and sponge',
@@ -269,7 +226,6 @@ class CakeDesignController extends Controller
             'Moka y Café'        => 'mocha and coffee cake',
             'Naranja con Chispas' => 'orange cake with chocolate chips',
         ];
-
         $fillingMap = [
             'Fresa'               => 'strawberry cream filling',
             'Manjar'              => 'dulce de leche manjar blanco filling',
@@ -281,7 +237,6 @@ class CakeDesignController extends Controller
             'Frutos Rojos'        => 'mixed berries filling',
             'Queso Crema'         => 'cream cheese frosting filling',
         ];
-
         $themeBoostMap = [
             'Cumpleaños'          => 'festive celebration cake with lively colors, decorative cake toppers, stars or thematic accents and joyful bakery presentation',
             'Boda'                => 'luxurious wedding cake with elegant floral or orchid accents, delicate gold or pearl details, fine piped relief and refined presentation',
@@ -296,11 +251,11 @@ class CakeDesignController extends Controller
             'Foto de referencia'  => 'elaborate showstopper celebration cake with rich frosting texture, glossy drip, pearls, floral or metallic accents and decorative toppers',
         ];
 
-        $shapeEnglish  = $shapePromptMap[$formaSeleccionada] ?? "{$formaSeleccionada} cake with matching shape on every tier";
-        $sizeDesc      = $sizeMap[$data['tamano']] ?? "cake size {$data['tamano']}";
-        $flavorDesc    = $flavorMap[$data['sabor']] ?? "{$data['sabor']} cake";
-        $fillingDesc   = $fillingMap[$data['relleno']] ?? "{$data['relleno']} filling";
-        $hasPhoto      = $request->hasFile('foto_referencia');
+        $shapeEnglish = $shapePromptMap[$formaSeleccionada] ?? "{$formaSeleccionada} cake with matching shape on every tier";
+        $sizeDesc     = $sizeMap[$data['tamano']] ?? "cake size {$data['tamano']}";
+        $flavorDesc   = $flavorMap[$data['sabor']] ?? "{$data['sabor']} cake";
+        $fillingDesc  = $fillingMap[$data['relleno']] ?? "{$data['relleno']} filling";
+        $hasPhoto     = $request->hasFile('foto_referencia');
         $hasThemeGuide = $request->hasFile('foto_guia_tematica');
 
         $themeBoost = 'elaborate showstopper celebration cake with rich frosting texture, pearls, floral or metallic accents and decorative toppers';
@@ -311,7 +266,6 @@ class CakeDesignController extends Controller
             }
         }
 
-        // === [ALTURA POR PISOS CON FORMA CONSISTENTE EN CADA NIVEL] ===
         $pisosInput = trim((string) ($data['pisos'] ?? $request->input('pisos', '')));
         $nivelInput = trim((string) ($data['nivel'] ?? $request->input('nivel', '')));
         $tiersPrompt = '';
@@ -350,14 +304,13 @@ class CakeDesignController extends Controller
             ], 500);
         }
 
-        // === [ESPECIFICACIÓN DEL CLIENTE Y PROMPT EXTRAÍDO DE GUÍA] ===
         $rawSpecs = trim((string) (
             $data['especificaciones']
             ?? $data['detalles']
             ?? $data['descripcion']
             ?? $request->input('especificaciones', '')
         ));
-        $hasCustomSpecs  = ($rawSpecs !== '');
+        $hasCustomSpecs = ($rawSpecs !== '');
         $guideVisionDesc = trim((string) ($data['guide_prompt'] ?? ''));
 
         if ($guideVisionDesc === '' && $hasThemeGuide) {
@@ -448,8 +401,7 @@ class CakeDesignController extends Controller
             }
         }
 
-        $levelPrompt = '';
-        $nivelLower  = mb_strtolower($nivelInput);
+        $nivelLower = mb_strtolower($nivelInput);
         if (str_contains($nivelLower, 'básico') || str_contains($nivelLower, 'basico')) {
             $levelPrompt = 'clean classic bakery cake design with neat frosting and tidy presentation, ';
         } elseif (str_contains($nivelLower, 'destacado')) {
@@ -460,7 +412,6 @@ class CakeDesignController extends Controller
 
         $edadFechaInput = trim((string) ($data['edad_fecha'] ?? $request->input('edad_fecha', '')));
         $ageDatePrompt  = $edadFechaInput !== '' ? 'Decorative celebratory cake topper without text. ' : '';
-
         $themePromptPart = $hasGuidePrompt
             ? "{$themeGuidePrompt} {$themeBoost}. "
             : "Occasion and theme: {$data['tematica']}. {$themeBoost}. ";
@@ -471,6 +422,7 @@ class CakeDesignController extends Controller
             : '';
 
         $prompt = "{$customVisualPrompt}{$ageDatePrompt}{$tiersPrompt}{$levelPrompt}{$photoAnglePrompt}Full-frame wide bakery photography showing the ENTIRE {$shapeEnglish} from top to bottom and left to right with ample space around all edges so the whole cake is completely visible and never cut off. {$sizeDesc}, {$flavorDesc} with {$fillingDesc}. {$themePromptPart}Consistent geometry across all tiers matching {$shapeEnglish}, whole cake and base clearly visible, warm bakery lighting. No text, no letters, no numbers, no watermarks.";
+
         if (mb_strlen($prompt) > 1950) {
             $prompt = mb_substr($prompt, 0, 1950);
         }
@@ -519,16 +471,12 @@ class CakeDesignController extends Controller
                 );
             }
 
-            $basePrecio = match ($data['tamano']) {
-                'Mini'     => 45.00,
-                'Familiar' => 120.00,
-                default    => 85.00,
-            };
-            $precioCalculado = $basePrecio + max(0, $pisosNum - 1) * 45.00;
-            $usuarioNombre   = trim((string) ($data['usuario_nombre'] ?? ''))
+            $basePrecio = self::TAMANO_PRECIOS[$data['tamano']] ?? 85.00;
+            $precioCalculado = round($basePrecio + max(0, $pisosNum - 1) * self::RECARGO_POR_PISO_EXTRA, 2);
+
+            $usuarioNombre = trim((string) ($data['usuario_nombre'] ?? ''))
                 ?: (optional($request->user())->name ?: 'Cliente Diogo');
 
-            // Extraer la ocasión corta si 'tematica' viene con prefijo "Ocasion: ..."
             $ocasionCorta = 'Cumpleaños';
             if (preg_match('/Ocasion:\s*([^.,]+)/i', (string) $data['tematica'], $matches)) {
                 $ocasionCorta = trim($matches[1]);
@@ -562,12 +510,13 @@ class CakeDesignController extends Controller
                 'compartida_comunidad'  => true,
             ]);
 
+            $formateador = app(HistorialTortaController::class);
             $imageUrl = asset('storage/' . $fileName);
 
             return response()->json([
                 'success'           => true,
                 'image_url'         => $imageUrl,
-                'cake'              => $this->formatearTorta($cakeRecord),
+                'cake'              => $formateador->formatearTorta($cakeRecord),
                 'used_foto'         => $montarFotoEnTorta && $hasPhoto,
                 'used_guia_tema'    => $hasGuidePrompt,
                 'guide_description' => $guideVisionDesc !== '' ? $guideVisionDesc : null,
@@ -583,39 +532,6 @@ class CakeDesignController extends Controller
                 'message' => 'Ocurrió un error al procesar la generación: ' . $e->getMessage(),
             ], 500);
         }
-    }
-
-    private function formatearTorta(CakeDesign $cake): array
-    {
-        $url = $cake->image_url;
-        if (!str_starts_with($url, 'http://') && !str_starts_with($url, 'https://') && !str_starts_with($url, '/')) {
-            $url = asset('storage/' . ltrim($url, '/'));
-        }
-
-        $esTopPremio = (bool) ($cake->premio_otorgado ?? false);
-
-        return [
-            'id'               => $cake->id,
-            'usuario'          => $cake->usuario_nombre,
-            'titulo'           => $cake->titulo,
-            'tematica'         => $cake->tematica,
-            'forma'            => $cake->forma,
-            'pisos'            => (int) $cake->pisos,
-            'tamano'           => $cake->tamano,
-            'sabor'            => $cake->sabor,
-            'relleno'          => $cake->relleno,
-            'especificaciones' => $cake->especificaciones ?? '',
-            'guide_prompt'     => $cake->guide_prompt ?? '',
-            'dedicatoria'      => $cake->dedicatoria ?? '',
-            'precio'           => (float) $cake->precio,
-            'reutilizaciones'  => (int) ($cake->reutilizaciones_count ?? 0),
-            'es_top_premio'    => $esTopPremio,
-            'premio_texto'     => $esTopPremio
-                ? 'Premio Top Creador: S/ 15 de dscto. en próximo pedido'
-                : '',
-            'imagen'           => $url,
-            'creado_en'        => optional($cake->created_at)->toIso8601String(),
-        ];
     }
 
     private function describeGuideImageForCake(
@@ -681,6 +597,7 @@ class CakeDesignController extends Controller
             $http = Http::withToken($apiToken)
                 ->timeout(25)
                 ->connectTimeout(8);
+
             if (app()->environment('local')) {
                 $http = $http->withoutVerifying();
             }
@@ -801,7 +718,6 @@ class CakeDesignController extends Controller
             if ($refImg) {
                 $refW = imagesx($refImg);
                 $refH = imagesy($refImg);
-
                 $diameter = (int) round(min($cakeW, $cakeH) * 0.42);
                 $targetW  = $diameter;
                 $targetH  = $forma === 'Rectangular'

@@ -9,7 +9,7 @@ return new class extends Migration {
     {
         Schema::create('cake_designs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('user_id')->nullable()->index()->constrained()->nullOnDelete();
             $table->string('usuario_nombre', 120)->default('Cliente Diogo');
             $table->string('titulo', 180);
             $table->string('tematica', 80)->default('Cumpleaños');
@@ -23,7 +23,7 @@ return new class extends Migration {
             $table->text('dedicatoria')->nullable();
             $table->decimal('precio', 10, 2)->default(85.00);
             $table->string('image_url', 500);
-            $table->boolean('compartida_comunidad')->default(true);
+            $table->boolean('compartida_comunidad')->default(true)->index();
             $table->timestamps();
         });
     }

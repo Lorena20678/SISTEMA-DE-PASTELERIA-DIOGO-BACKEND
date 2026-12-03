@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CakeDesign extends Model
 {
@@ -33,4 +34,9 @@ class CakeDesign extends Model
         'premio_otorgado' => 'boolean',
         'compartida_comunidad' => 'boolean',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

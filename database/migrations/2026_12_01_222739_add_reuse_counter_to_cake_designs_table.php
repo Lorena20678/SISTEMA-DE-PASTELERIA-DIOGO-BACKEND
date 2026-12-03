@@ -8,15 +8,32 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('cake_designs', function (Blueprint $table) {
-            $table->unsignedInteger('reutilizaciones_count')->default(0)->after('precio');
-            $table->boolean('premio_otorgado')->default(false)->after('reutilizaciones_count');
+            if (!Schema::hasColumn('cake_designs', 'reutilizaciones_count')) {
+                $table->unsignedInteger('reutilizaciones_count')->default(0)->after('precio');
+            }
+
+            if (!Schema::hasColumn('cake_designs', 'premio_otorgado')) {
+                $table->boolean('premio_otorgado')->default(false)->after('reutilizaciones_count');
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('cake_designs', function (Blueprint $table) {
-            $table->dropColumn(['reutilizaciones_count', 'premio_otorgado']);
+            $columns = [];
+
+            if (Schema::hasColumn('cake_designs', 'reutilizaciones_count')) {
+                $columns[] = 'reutilizaciones_count';
+            }
+
+            if (Schema::hasColumn('cake_designs', 'premio_otorgado')) {
+                $columns[] = 'premio_otorgado';
+            }
+
+            if ($columns !== []) {
+                $table->dropColumn($columns);
+            }
         });
     }
 };

@@ -7,43 +7,46 @@ use Illuminate\Http\Request;
 
 class OrderItemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'order_id' => 'nullable|integer|min:1',
+        ]);
+
+        $query = OrderItem::query()->with('product');
+
+        if (!empty($validated['order_id'])) {
+            $query->where('order_id', $validated['order_id']);
+        }
+
+        return response()->json($query->orderBy('id')->get());
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        return response()->json([
+            'message' => 'Los ítems se registran al crear un pedido en orders.',
+        ], 405);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(OrderItem $orderItem)
     {
-        //
+        $orderItem->load('product');
+
+        return response()->json($orderItem);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, OrderItem $orderItem)
     {
-        //
+        return response()->json([
+            'message' => 'Actualización de ítems no habilitada directamente.',
+        ], 405);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(OrderItem $orderItem)
     {
-        //
+        return response()->json([
+            'message' => 'Eliminación de ítems no habilitada directamente.',
+        ], 405);
     }
 }

@@ -14,27 +14,27 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
-            
+
             // Datos del cliente
             $table->string('customer_name');
             $table->string('customer_phone');
-            $table->string('customer_email'); // <-- AGREGADO
+            $table->string('customer_email');
             $table->string('delivery_address')->nullable();
             $table->dateTime('delivery_date')->nullable();
-            
+
             // Montos del pedido
             $table->decimal('subtotal', 8, 2)->default(0.00);
             $table->decimal('delivery_fee', 8, 2)->default(10.00);
             $table->decimal('total_price', 8, 2);
-            
+
             // Métodos, Estados y Transacción
             $table->string('payment_method')->default('tarjeta'); // tarjeta, yape, plin, efectivo
-            $table->string('status')->default('paid'); // paid, pending, confirmed, in_preparation, completed, cancelled
-            $table->string('transaction_id')->nullable(); // <-- AGREGADO
-            
+            $table->string('status')->default('paid')->index(); // paid, pending, confirmed, in_preparation, completed, cancelled
+            $table->string('transaction_id')->nullable();
+
             // Relación opcional con IA
             $table->foreignId('ai_generation_id')->nullable()->constrained('ai_generations')->nullOnDelete();
-            
+
             $table->timestamps();
         });
     }

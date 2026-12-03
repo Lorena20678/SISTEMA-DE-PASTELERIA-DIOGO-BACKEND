@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('products', function (Blueprint $table) {
             if (!Schema::hasColumn('products', 'sabor')) {
-                $table->string('sabor', 100)->nullable()->after('categoria');
+                $table->string('sabor', 100)->nullable()->after('categoria')->index();
             }
         });
     }

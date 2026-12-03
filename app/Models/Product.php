@@ -11,6 +11,7 @@ class Product extends Model
     protected $casts = [
         'precio' => 'float',
         'precioActual' => 'float',
+        'requiere_preparacion' => 'boolean',
         'is_active' => 'boolean',
     ];
 }

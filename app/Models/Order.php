@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
@@ -12,8 +14,8 @@ class Order extends Model
     protected $fillable = [
         'user_id',
         'customer_name',
-        'customer_email',
         'customer_phone',
+        'customer_email',
         'delivery_address',
         'delivery_date',
         'subtotal',
@@ -21,23 +23,29 @@ class Order extends Model
         'total_price',
         'payment_method',
         'status',
+        'transaction_id',
         'ai_generation_id',
-        // --- AGREGA ESTOS CAMPOS QUE ENVÍA EL FRONTEND ---
-        'latitude',
-        'longitude',
-        'is_custom_order',
-        'scheduled_date',
-        'scheduled_time',
-        'payment_details'
     ];
 
-    public function items()
+    protected $casts = [
+        'delivery_date' => 'datetime',
+        'subtotal' => 'decimal:2',
+        'delivery_fee' => 'decimal:2',
+        'total_price' => 'decimal:2',
+    ];
+
+    public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class, 'order_id');
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function aiGeneration(): BelongsTo
+    {
+        return $this->belongsTo(AiGeneration::class);
     }
 }

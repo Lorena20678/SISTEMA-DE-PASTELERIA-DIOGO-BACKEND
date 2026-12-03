@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('codigo_reclamo')->unique();
             $table->string('tipo_doc');
-            $table->string('numero_doc');
+            $table->string('numero_doc')->index();
             $table->string('nombres');
             $table->string('apellidos');
             $table->string('email');
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->string('tipo_reclamo');
             $table->text('detalle_reclamo');
             $table->text('pedido_cliente');
-            $table->string('estado')->default('Pendiente');
+            $table->string('estado')->default('Pendiente')->index();
             $table->timestamps();
         });
     }

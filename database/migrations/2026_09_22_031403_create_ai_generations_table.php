@@ -10,15 +10,15 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('ai_generations', function (Blueprint $table) {
-        $table->id();
-        $table->text('prompt_text');
-        $table->string('generated_image_url');
-        $table->json('design_details')->nullable();
-        $table->timestamps();
-    });
-}
+    {
+        Schema::create('ai_generations', function (Blueprint $table) {
+            $table->id();
+            $table->text('prompt_text');
+            $table->string('generated_image_url');
+            $table->json('design_details')->nullable();
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

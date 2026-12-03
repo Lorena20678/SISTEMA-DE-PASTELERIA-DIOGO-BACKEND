@@ -85,13 +85,22 @@ class AuthController extends Controller
     }
 
     // ==========================================
-    // MÉTODOS DE PERFIL NECESARIOS
+    // MÉTODOS DE PERFIL Y SESIÓN
     // ==========================================
 
     // Método para obtener los datos del usuario autenticado
     public function perfil(Request $request)
     {
-        return response()->json($request->user(), 200);
+        $user = $request->user();
+
+        return response()->json([
+            'success' => true,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ],
+        ], 200);
     }
 
     // Método para actualizar los datos personales, dirección y contraseña
@@ -135,6 +144,20 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Perfil actualizado con éxito',
             'user'    => $user
+        ], 200);
+    }
+
+    // Método para cerrar sesión revocando el token actual de Sanctum
+    public function logout(Request $request)
+    {
+        $token = $request->user()?->currentAccessToken();
+        if ($token && method_exists($token, 'delete')) {
+            $token->delete();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Sesión cerrada correctamente.',
         ], 200);
     }
 }
