@@ -1,82 +1,192 @@
-# 🎂 Pastelería Diogo — Frontend (Vue.js + Vite)
+# 🍰 Pastelería Diogo — Backend (API Laravel + MySQL con Docker)
 
-Interfaz web desacoplada de **Pastelería Diogo**, construida con **Vue.js** y **Vite**, conectada al backend API en **Laravel**. Permite explorar el catálogo de productos, gestionar el carrito y pedidos, enviar reclamos y utilizar el flujo interactivo de diseño de tortas personalizado con IA.
+Backend del sistema web desacoplado de **Pastelería Diogo**, desarrollado con **Laravel** y conectado a una base de datos **MySQL 8.0** containerizada con **Docker**. Expone los servicios y endpoints consumidos por el frontend independiente en **Vue.js**, incluyendo gestión de productos, pedidos, reclamos y generación/registro de diseños de tortas personalizados con IA.
 
 ---
 
-## 🏗️ Arquitectura Desacoplada
+## 🏗️ Arquitectura del Sistema
 
-- **Frontend (`SISTEMA-DE-PASTELERIA-DIOGO-FRONTEND`):** Interfaz de usuario en Vue.js + Vite.
-- **Backend y Base de Datos (`pasteleria-diogo-backend`):** API en Laravel + MySQL 8.0 en Docker (`mysql_sistema`).
+El sistema está dividido en repositorios independientes:
+
+- **Backend (`pasteleria-diogo-backend`):** API y lógica de negocio en Laravel, persistencia en MySQL 8.0 mediante Docker (`docker-compose.yml` con servicio `db` y contenedor `mysql_sistema`).
+- **Frontend (`SISTEMA-DE-PASTELERIA-DIOGO-FRONTEND`):** Aplicación web desacoplada en Vue.js que consume la API del backend.
+
+---
+
+## 🐳 Levantar la Base de Datos con Docker
+
+El archivo `docker-compose.yml` ubicado en la raíz de este repositorio define el servicio de base de datos MySQL:
+
+- **Servicio:** `db`
+- **Nombre de contenedor:** `mysql_sistema`
+- **Imagen:** `mysql:8.0`
+- **Base de datos:** `diogo`
+- **Puerto expuesto:** `3306:3306`
+- **Volumen persistente:** `db_data:/var/lib/mysql`
+- **Contraseña root:** Configurada mediante `${DB_ROOT_PASSWORD:-3456}` (puedes sobrescribir `DB_ROOT_PASSWORD` en tu entorno local sin subir secretos al repositorio).
+
+Para iniciar el contenedor en segundo plano:
+
+```bash
+docker compose up -d
+```
+
+Para verificar que esté activo:
+
+```bash
+docker ps
+```
 
 ---
 
 ## ⚙️ Requisitos e Instalación Local
 
 ### Requisitos previos
-- Node.js (versión LTS recomendada) y npm
-- Backend de **Pastelería Diogo** en ejecución (por defecto en `http://127.0.0.1:8000`) con su base de datos MySQL activa
+- PHP (compatible con tu versión de Laravel) y Composer
+- Docker Desktop con soporte para `docker compose`
 
 ### Pasos de instalación
 
-1. **Instalar dependencias:**
+1. **Instalar dependencias de PHP:**
 
    ```bash
-   npm install
+   composer install
    ```
 
-2. **Configurar variables de entorno (si aplica):**
+2. **Configurar variables de entorno:**
 
-   Si el proyecto utiliza variables de entorno para la URL base de la API (por ejemplo en un archivo `.env` local ignorado por Git), configúrala apuntando al servidor de Laravel (por ejemplo `http://127.0.0.1:8000/api`).
-
-3. **Ejecutar el servidor de desarrollo:**
+   Copia `.env.example` a `.env` y genera la clave de aplicación:
 
    ```bash
-   npm run dev
+   cp .env.example .env
+   php artisan key:generate
    ```
 
-4. **Compilar para producción:**
+   Configura en `.env` la conexión a la base de datos MySQL levantada con Docker:
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=diogo
+   DB_USERNAME=root
+   DB_PASSWORD=3456
+   ```
+   *(Ajusta `DB_PASSWORD` si definiste un valor distinto para `DB_ROOT_PASSWORD`.)*
+
+3. **Ejecutar migraciones y seeders:**
 
    ```bash
-   npm run build
+   php artisan migrate --seed
    ```
+   *(Si prefieres correr solo las migraciones, usa `php artisan migrate`.)*
+
+4. **Iniciar el servidor de desarrollo:**
+
+   ```bash
+   php artisan serve
+   ```
+
+   Por defecto, el backend quedará disponible en `http://127.0.0.1:8000`.
 
 ---
 
-## 📁 Estructura Principal del Frontend
+## 📁 Estructura Principal del Backend
 
-- `src/` — Componentes, vistas, rutas, estado y servicios de consumo de la API de Pastelería Diogo.
-- `public/` — Recursos estáticos públicos.
-- `index.html` — Plantilla HTML principal.
-- `vite.config.ts` — Configuración de Vite.
-- `package.json` — Scripts y dependencias del proyecto.
+```text
+pasteleria-diogo-backend/
+├── app/
+│   ├── Http/Controllers/
+│   │   ├── Api/CakeDesignController.php
+│   │   ├── AuthController.php
+│   │   ├── Controller.php
+│   │   ├── CustomizationOptionController.php
+│   │   ├── OrderController.php
+│   │   ├── OrderItemController.php
+│   │   ├── ProductController.php
+│   │   └── ReclamoController.php
+│   ├── Models/
+│   │   ├── AiGeneration.php
+│   │   ├── CakeDesign.php
+│   │   ├── CustomizationOption.php
+│   │   ├── Order.php
+│   │   ├── OrderItem.php
+│   │   ├── Product.php
+│   │   ├── Reclamo.php
+│   │   └── User.php
+│   └── Providers/
+├── bootstrap/
+├── config/
+├── database/
+│   ├── factories/UserFactory.php
+│   ├── migrations/
+│   │   ├── 2026_09_22_031337_create_customization_options_table.php
+│   │   ├── 2026_09_22_031352_create_products_table.php
+│   │   ├── 2026_09_22_031403_create_ai_generations_table.php
+│   │   ├── 2026_09_22_031414_create_orders_table.php
+│   │   ├── 2026_09_22_031430_create_order_items_table.php
+│   │   ├── 2026_09_22_032211_create_personal_access_tokens_table.php
+│   │   ├── 2026_11_12_025600_create_reclamos_table.php
+│   │   ├── 2026_12_01_215451_add_sabor_to_products_table.php
+│   │   ├── 2026_12_01_220450_create_cake_designs_table.php
+│   │   └── 2026_12_01_222739_add_reuse_counter_to_cake_designs_table.php
+│   └── seeders/
+│       ├── DatabaseSeeder.php
+│       ├── PasteleriaSeeder.php
+│       └── ProductSeeder.php
+├── public/
+│   └── storage/
+├── routes/
+│   ├── api.php
+│   ├── console.php
+│   └── web.php
+├── storage/
+│   └── app/public/tortas/
+├── tests/
+├── composer.json
+├── docker-compose.yml
+├── package.json
+├── phpunit.xml
+├── README.md
+└── vite.config.js
+```
+
+- `app/Http/Controllers/` — Controladores de autenticación (`AuthController`), opciones de personalización (`CustomizationOptionController`), pedidos (`OrderController`, `OrderItemController`), productos (`ProductController`), reclamos (`ReclamoController`) y diseño de tortas con IA (`Api/CakeDesignController.php`).
+- `app/Models/` — Modelos Eloquent (`AiGeneration`, `CakeDesign`, `CustomizationOption`, `Order`, `OrderItem`, `Product`, `Reclamo`, `User`).
+- `database/migrations/` — Migraciones de tablas y columnas (`customization_options`, `products`, `ai_generations`, `orders`, `order_items`, `personal_access_tokens`, `reclamos`, `sabor` en `products`, `cake_designs` y contador de reutilización en `cake_designs`).
+- `database/seeders/` — Datos iniciales y de prueba (`DatabaseSeeder`, `PasteleriaSeeder`, `ProductSeeder`).
+- `routes/api.php` — Definición de rutas de la API.
+- `storage/app/public/tortas/` — Imágenes generadas/almacenadas de tortas (`cake_*.jpg`).
+- `docker-compose.yml` — Definición del servicio MySQL 8.0.
 
 ---
 
-## 🔗 Flujo de Trabajo Completo (Backend + Base de Datos + Frontend)
+## 🔒 Buenas Prácticas y Seguridad
 
-1. Levantar la base de datos MySQL con Docker desde el repositorio del backend (`docker compose up -d`).
-2. Iniciar el servidor de Laravel (`php artisan serve`).
-3. Iniciar el servidor del frontend (`npm run dev`).
+- Los archivos `.env` y carpetas de dependencias (`vendor/`, `node_modules/`) están excluidos mediante `.gitignore` para no exponer credenciales ni archivos pesados en GitHub.
+- Se recomienda mantener credenciales sensibles únicamente en entornos locales o variables de entorno seguras.
+
+---
 
 ## 📋 Historial de Versiones
 
-### v1.0.0 — Diseño inicial de la página principal (04/06/2026)
-- Estructura inicial de la página principal (encabezado, navegación, buscador, categorías, banner y ubicación en Huancayo, Perú).
+### v1.0.0 — Arquitectura desacoplada y base de datos inicial (04/06/2026 – 09/2026)
+- Definición de la arquitectura desacoplada del sistema y modelo de negocio de **Diogo** (iniciado previamente bajo la base de **Tortas Shana**).
+- Diseño de las tablas principales en MySQL (usuarios, productos, pedidos, detalle de pedido, estados de pedido, categorías y carrito) y configuración del entorno (`docker-compose.yml` con MySQL 8.0 / XAMPP / PHP 8.4).
 
-### v1.1.0 — Identidad y metodología del proyecto (09/2026)
-- Definición del nombre **Diogo**, propuesta de valor, modelo de innovación y criterios de interfaz (paleta cálida en tonos marrón, naranja, rojo, amarillo y verde, con fondos crema).
+### v1.1.0 — Prototipo de personalización y primeros formularios (27/10/2026)
+- Definición de recursos visuales y estructura de personalización para tamaños, ingredientes, rellenos y decoración.
 
-### v1.2.0 — Propuesta visual del diseñador de tortas (27/10/2026)
-- Planteamiento visual de opciones de tortas, rellenos, tamaños y elementos interactivos de personalización.
+### v1.2.0 — Seguridad frente a inyección SQL (02/11/2026)
+- Pruebas y correcciones de seguridad en el backend frente a vulnerabilidades de inyección SQL.
 
-### v1.3.0 — Diseñador con IA, interfaces y retroalimentación de usuarios (12/11/2026 – 30/11/2026)
-- **Módulo de diseño de tortas con IA:** Trabajo en `CustomCakeView.vue` y formulario de creación de pasteles (tamaño, sabor, relleno, cobertura, decoración, referencia y vista previa).
-- **Interfaces, carrito y checkout:** Avances en vistas de Inicio, Catálogo, Detalle de producto, Carrito, Login, Registro, Mis pedidos, Contactos, Nosotros, precarga de mapas y lógica de pagos.
-- **Encuesta de retroalimentación (18/11/2026):** Recopilación de observaciones de usuarios para guiar mejoras de usabilidad e interfaz.
+### v1.3.0 — Personalización con IA, pedidos y flujo de compra (12/11/2026 – 30/11/2026)
+- **Módulo de diseño con IA:** Desarrollo y revisión de generación de imágenes personalizadas (`AiGenerationController.php`, integración con Cloudflare Workers AI y revisión de opciones de generación).
+- **Pedidos y base de datos:** Avances en el registro de pedidos (`guardar_pedido.php` / tabla de pedidos y esquema de tablas en MySQL), subida de imágenes de referencia y respuesta de confirmación.
 
-### v1.4.0 — Guía por voz con Biscochito, Tema Oscuro Global e Historial Real (01/12/2026 – 02/12/2026)
-- **Guía por voz con Biscochito:** Integración de audio en cada uno de los cinco pasos del módulo de personalización de tortas para orientar a los usuarios que no sepan cómo continuar.
-- **Tema oscuro global (`tema-oscuro-global`):** Activación y persistencia en `localStorage` desde el interruptor de foco en `Navbar.vue`, adaptando vistas, catálogo, promociones y el modal del historial de tortas.
-- **Historial real de tortas:** Eliminación de registros ficticios para consultar, mostrar y reutilizar los diseños reales guardados en la base de datos.
-- **Página principal, promociones y ajustes de compra:** Identidad visual **DIOGO** (`logo.png`), barra de navegación con buscador, barra superior (Huancayo, Perú y contacto), menú de categorías, banner «Diseño de Tortas» con botón «Pedir Ahora», galería animada de 11 imágenes, sección de video («Mira cómo se hace una torta»), vista `promociones.blade.php` y ajustes de filtros, precios dinámicos y subtotales del carrito.
+### v1.4.0 — Persistencia real del historial de tortas y ajustes finales (01/12/2026 – 02/12/2026)
+- **Persistencia real del historial de tortas:** Reemplazo de datos simulados/ficticios por registros reales y persistentes en la base de datos de Laravel, permitiendo registrar, consultar y reutilizar diseños generados al instante junto con la personalización asistida por IA.
+- **Cálculo y filtros del sistema:** Avances en precios dinámicos, filtros de búsqueda de productos, cálculo automático de precios según características de la torta (`DisenoController.php`) y corrección de rutas/errores 404 en Laravel.
+   *Verificación:* Abre `pasteleria-diogo-backend` en GitHub y confirma que el `README.md` se muestre actualizado.
+
+Si quieres mejorar o ajustar también el `README.md` del frontend con su estructura de carpetas, pásame las capturas o el árbol y lo dejamos igual de listo.
