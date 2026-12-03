@@ -28,7 +28,7 @@ class ProductController extends Controller
         }
 
         if ($request->filled('q')) {
-            $termino = $request->q;
+            $termino = addcslashes((string) $request->q, '%_\\');
             $query->where(function ($q) use ($termino) {
                 $q->where('nombre', 'like', "%{$termino}%")
                     ->orWhere('descripcion', 'like', "%{$termino}%");
@@ -40,7 +40,10 @@ class ProductController extends Controller
             return $product;
         });
 
-        $activos = Product::query()->where('is_active', true)->get();
+        $activos = Product::query()
+            ->where('is_active', true)
+            ->get(['categoria', 'sabor', 'precio', 'precioActual']);
+
         $categorias = collect(['Todas'])
             ->merge($activos->pluck('categoria')->filter()->unique()->values())
             ->values();
