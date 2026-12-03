@@ -7,19 +7,44 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(Product::where('is_active', true)->get());
+        $query = Product::query()->where('is_active', true);
+
+        if ($request->filled('categoria') && $request->categoria !== 'Todas') {
+            $query->where('categoria', $request->categoria);
+        }
+
+        if ($request->filled('q')) {
+            $termino = $request->q;
+            $query->where(function ($q) use ($termino) {
+                $q->where('nombre', 'like', "%{$termino}%")
+                  ->orWhere('descripcion', 'like', "%{$termino}%");
+            });
+        }
+
+        return response()->json($query->get());
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'image_url' => 'nullable|string',
+            'nombre' => 'required|string|max:255',
+            'descripcion' => 'nullable|string',
+            'precio' => 'required|numeric|min:0',
+            'precioActual' => 'nullable|numeric|min:0',
+            'categoria' => 'nullable|string|max:100',
+            'imagen' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
         ]);
+
+        if (!isset($validated['precioActual'])) {
+            $validated['precioActual'] = $validated['precio'];
+        }
+
+        if (!isset($validated['is_active'])) {
+            $validated['is_active'] = true;
+        }
 
         $product = Product::create($validated);
         return response()->json($product, 201);
@@ -32,7 +57,17 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
-        $product->update($request->all());
+        $validated = $request->validate([
+            'nombre' => 'sometimes|required|string|max:255',
+            'descripcion' => 'nullable|string',
+            'precio' => 'sometimes|required|numeric|min:0',
+            'precioActual' => 'nullable|numeric|min:0',
+            'categoria' => 'nullable|string|max:100',
+            'imagen' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $product->update($validated);
         return response()->json($product);
     }
 

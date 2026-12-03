@@ -33,8 +33,15 @@ Route::post('/reclamaciones', [ReclamoController::class, 'store']);
 // RUTA PÚBLICA PARA GENERAR IMÁGENES CON LA IA DE GEMINI
 Route::post('/ai-generations/generate', [AiGenerationController::class, 'generateImage']);
 
-// RUTA PÚBLICA DE PRUEBA PARA GENERAR TORTAS CON CLOUDFLARE WORKERS AI
+// RUTAS PÚBLICAS PARA BUSCADOR DE GUÍA, EXTRACCIÓN PREVIA DE PROMPT, HISTORIAL Y GENERACIÓN DE TORTAS CON IA
+Route::get('/cakes/search-images', [CakeDesignController::class, 'searchImages']);
+Route::post('/cakes/extract-guide-prompt', [CakeDesignController::class, 'extractGuidePrompt']);
 Route::post('/cakes/generate', [CakeDesignController::class, 'generate']);
+Route::get('/cakes/history', [CakeDesignController::class, 'history']);
+Route::get('/cakes/community', [CakeDesignController::class, 'community']);
+Route::get('/cakes', [CakeDesignController::class, 'index']);
+Route::post('/cakes', [CakeDesignController::class, 'store']);
+Route::post('/cakes/{cakeDesign}/reuse', [CakeDesignController::class, 'registerReuse']);
 
 // ==========================================
 // RUTAS PROTEGIDAS (Requieren Token Sanctum)
