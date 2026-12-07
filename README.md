@@ -220,3 +220,9 @@ v1.6.0 — Compatibilidad PHP 8.5 y Poblamiento de Opciones de Personalización 
 Configuración de base de datos (config/database.php): Ajuste de opciones PDO para evitar avisos de obsolescencia de PDO::MYSQL_ATTR_SSL_CA en PHP 8.5+ que afectaban respuestas JSON.
 
 Seeders (database/seeders/DatabaseSeeder.php): Incorporación de PasteleriaSeeder::class dentro de DatabaseSeeder::run() para poblar customization_options junto con el catálogo de productos.
+
+v1.7.0 — Consistencia de Endpoints, Cotización y Flujo de Tortas con IA (07/12/2026)
+
+API y controladores: Alineación y soporte de parámetros en generación, cotización y persistencia de diseños e historial de tortas consumidos por el flujo de 6 pasos del frontend.
+
+Documentación y mantenimiento: Actualización de README.md y sincronización del repositorio en GitHub.
